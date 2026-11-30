@@ -1411,23 +1411,28 @@ function netRender(o = {}) {
 /* ---------- Cầu nối Sân Chơi 9X (XK9X) ----------
    Sân Chơi 9X (https://san-choi-9x.vercel.app) nhúng game này trong một iframe và cấp sẵn nick + mã phòng
    qua URL : ?xk9x=1&nick=<nick>&creer=<MÃ> (vai chủ phòng) hoặc &salon=<MÃ> (vai khách, cơ chế sẵn có),
-   kèm &xk9x_origin=<origin của trang cha>. Khi cầu nối bật, game báo về trang cha bằng postMessage
+   kèm &xk9x_origin=<origin của trang cha, chỉ nhận 2 origin đã biết>. Khi cầu nối bật, game báo về trang cha bằng postMessage
    (chỉ tới đúng origin đã khai báo, không bao giờ '*') :
    { src: 'xk9x', ev: 'ready' | 'hosted' | 'joined' | 'left', code }.
    Không có xk9x=1 thì toàn bộ khối này im lặng và game chạy như bình thường. Chi tiết : TICH-HOP.md. */
 const XK9X_Q = new URLSearchParams(location.search);
 const XK9X_ON = XK9X_Q.get('xk9x') === '1';
-const XK9X_ORIGIN = XK9X_Q.get('xk9x_origin') || '';
+/* Origin trang cha chỉ được lấy từ danh sách cho phép (Sân Chơi live + dev local) —
+   không tin tham số URL tùy ý; thiếu hoặc không khớp thì mặc định về Sân Chơi live. */
+const XK9X_ALLOWED_ORIGINS = ['https://san-choi-9x.vercel.app', 'http://localhost:2567'];
+const XK9X_ORIGIN = XK9X_ALLOWED_ORIGINS.includes(XK9X_Q.get('xk9x_origin')) ? XK9X_Q.get('xk9x_origin') : 'https://san-choi-9x.vercel.app';
 function xk9xPost(ev) {
   if (!XK9X_ON || !XK9X_ORIGIN || window.parent === window) return;
   try { window.parent.postMessage({ src: 'xk9x', ev, code: NET.code || '' }, XK9X_ORIGIN); } catch (e) { /* origin invalide : on se tait */ }
 }
-/* Nick do Sân Chơi cấp : ghi đè cod_nick trước khi netInit đọc nó vào NET.nick (làm sạch bằng netClean như thường lệ) */
+/* Nick do Sân Chơi cấp : chỉ dùng cho phiên này, KHÔNG ghi đè cod_nick đã lưu
+   (tránh link mời chơi đổi vĩnh viễn nick của người nhận). */
+let XK9X_NICK = '';
 function xk9xApplyNick() {
   if (!XK9X_ON) return;
   const n = XK9X_Q.get('nick');
   if (!n) return;
-  try { localStorage.setItem('cod_nick', netClean(n)); } catch (e) { /* stockage indisponible */ }
+  XK9X_NICK = netClean(n);
 }
 /* Theo dõi NET.joined (kiểm tra nhẹ mỗi 500 ms) : báo 'hosted' (chủ phòng) hoặc 'joined' (khách), một lần mỗi lần chuyển trạng thái */
 let xk9xJoinedPrev = false;
@@ -1437,8 +1442,8 @@ function xk9xWatch() {
   xk9xJoinedPrev = j;
 }
 function netInit() {
-  xk9xApplyNick(); // Cầu nối Sân Chơi 9X : nick cấp qua URL phải được ghi vào cod_nick trước dòng đọc ngay dưới
-  try { NET.nick = netClean(localStorage.getItem('cod_nick') || '').replace(/^Soldat$/, ''); } catch (e) { NET.nick = ''; }
+  xk9xApplyNick(); // Cầu nối Sân Chơi 9X : nick cấp qua URL (chỉ phiên này) được ưu tiên trước nick đã lưu
+  try { NET.nick = netClean(XK9X_NICK || localStorage.getItem('cod_nick') || '').replace(/^Soldat$/, ''); } catch (e) { NET.nick = ''; }
   $('netName').value = NET.nick;
   try { NETP.vis = localStorage.getItem('cod_salon_pub') === '1' ? 1 : 0; } catch (e) { NETP.vis = 0; }
   lmMount($('scr-multi'), { pages: NET_PAGES, home: 'home', col: $('netList'), stage: $('netStage'), panel: $('netPanel'), preview: $('netPrev'), preview2: $('netPrev2'), title: $('scr-multi').querySelector('h2'), sub: $('scr-multi').querySelector('.shead p'), screen: 'multi', bin: $('netBin') });

@@ -24,10 +24,10 @@ Cho phép nhúng được khai báo ở `vercel.json`: header `Content-Security-
 |---|---|---|
 | `xk9x=1` | Có | Bật cầu nối. Thiếu param này, game chạy hoàn toàn như bình thường, không đọc các param còn lại (trừ `salon` vốn có từ trước). |
 | `lang` | Không | Ngôn ngữ cho phiên chơi này: `vi`, `en` hoặc `fr`. Tham số URL thắng mọi thứ khác (kể cả lựa chọn đã lưu trong `dc_settings`) nhưng chỉ trong phiên, không ghi lại vào `dc_settings`. Khi có `xk9x=1` mà không có `lang`, mặc định là `vi` — vì người vào từ Sân Chơi từng bị kẹt tiếng Anh do `dc_settings` cũ trên origin của game đã lưu `lang: 'en'`. Phía Sân Chơi hiện gửi kèm `lang=vi` tường minh. |
-| `nick` | Không | Nick của người chơi bên Sân Chơi. Game ghi đè `localStorage 'cod_nick'` bằng nick này (qua `netClean` như mọi nick khác: bỏ ký tự điều khiển/chevron, tối đa 16 ký tự, lọc tên) trước khi khởi tạo mạng, nên nick trong phòng chơi là nick Sân Chơi. |
+| `nick` | Không | Nick của người chơi bên Sân Chơi. Nick này (qua `netClean` như mọi nick khác: bỏ ký tự điều khiển/chevron, tối đa 16 ký tự, lọc tên) chỉ dùng cho phiên chơi hiện tại và được ưu tiên trước nick đã lưu khi khởi tạo mạng — game KHÔNG ghi đè `localStorage 'cod_nick'`, nên nick đã lưu của người nhận link mời không bị đổi. |
 | `creer=<MÃ>` | Một trong hai | Vai **chủ phòng**: game tự tạo phòng với đúng mã này (5 ký tự, viết hoa, chỉ gồm A–Z/0–9) ngay khi sẵn sàng, rồi mở màn hình Nhiều người chơi. |
 | `salon=<MÃ>` | Một trong hai | Vai **khách**: dùng nguyên cơ chế link mời sẵn có của game (tự vào phòng theo mã). Nếu có cả `salon` lẫn `creer`, `salon` được ưu tiên như hành vi gốc. |
-| `xk9x_origin` | Có (để nhận sự kiện) | Origin của trang cha, ví dụ `https://san-choi-9x.vercel.app`. Mọi `postMessage` từ game chỉ gửi tới đúng origin này. Thiếu param này thì game không gửi sự kiện nào. |
+| `xk9x_origin` | Không | Origin của trang cha, ví dụ `https://san-choi-9x.vercel.app`. Game chỉ nhận origin nằm trong danh sách cho phép (`https://san-choi-9x.vercel.app`, `http://localhost:2567` cho dev local); mọi `postMessage` từ game chỉ gửi tới đúng origin đó. Thiếu param này, hoặc origin không khớp danh sách, game mặc định dùng `https://san-choi-9x.vercel.app`. |
 
 ## 3. Sự kiện game → trang cha (postMessage)
 
@@ -54,10 +54,11 @@ trước khi tin payload — phía game đã khóa đích gửi, nhưng kiểm t
 Toàn bộ vá nằm trong một khối đánh dấu **« Cầu nối Sân Chơi 9X (XK9X) »** ngay trước `netInit()`,
 cộng ba điểm chạm tối thiểu:
 
-1. **Khối cầu nối**: hằng `XK9X_Q` / `XK9X_ON` / `XK9X_ORIGIN` đọc từ URL; hàm `xk9xPost(ev)`
-   (chỉ gửi khi `xk9x=1`, có `xk9x_origin`, và trang thật sự nằm trong iframe);
-   `xk9xApplyNick()` (ghi đè `cod_nick`); `xk9xWatch()` (theo dõi chuyển trạng thái `NET.joined`).
-2. **`netInit()`**: gọi `xk9xApplyNick()` ở dòng đầu (trước chỗ đọc `cod_nick` vào `NET.nick`);
+1. **Khối cầu nối**: hằng `XK9X_Q` / `XK9X_ON` đọc từ URL; `XK9X_ORIGIN` chỉ lấy từ danh sách
+   cho phép `XK9X_ALLOWED_ORIGINS` (thiếu/không khớp thì mặc định về Sân Chơi live); hàm `xk9xPost(ev)`
+   (chỉ gửi khi `xk9x=1` và trang thật sự nằm trong iframe);
+   `xk9xApplyNick()` (đặt `XK9X_NICK` cho phiên, không ghi đè `cod_nick`); `xk9xWatch()` (theo dõi chuyển trạng thái `NET.joined`).
+2. **`netInit()`**: gọi `xk9xApplyNick()` ở dòng đầu; `NET.nick` ưu tiên `XK9X_NICK` trước `cod_nick` đã lưu;
    sau `netRender()` thì gửi `ready`, khởi động interval theo dõi và đăng ký `pagehide` → `left`.
 3. **`netAutoJoin()`**: thêm nhánh `else if` — khi không có `salon` mà cầu nối bật và có `creer`
    hợp lệ, dùng đúng mẫu `acctWhenReady` của nhánh salon để gọi `netHost({ code: MÃ })`
