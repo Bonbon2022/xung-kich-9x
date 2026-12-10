@@ -14,7 +14,7 @@
    séries). Modèle « le tireur décide » : celui qui tire calcule ses touches
    et les adresse à la victime, qui applique les dégâts et annonce sa mort.
    ========================================================================== */
-const NET_PROTO = 10, NET_LOAD_WAIT = 45, NET_MAX = 8, NET_TEAM = 6, NET_PREFIX = 'cod-lc1-', NET_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const NET_PROTO = 11, NET_LOAD_WAIT = 45, NET_MAX = 8, NET_TEAM = 6, NET_PREFIX = 'cod-lc1-', NET_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 11 : l'état publié gagne s[12], le lean quantifié (absent = 0)
 const NET_WSPECIAL = { nade: _t('Grenade'), tknife: _t('Couteau de lancer'), air: _t('Frappe aérienne'), knife: _t('Couteau'), heli: _t('Hélicoptère'), drone: _t('Drone kamikaze'), mecha: _t('Mecha'), fall: _t('Chute'), zone: _t('Désert') }; // fall : chute dans le vide (voidDeath) ; zone : resté hors de la zone ronde (zoneDeath, 02-relief.js)
 const NET = {
   role: 'off', peer: null, hostConn: null, me: '', code: '', joined: false, t0: 0, hostSeen: 0, hbT: 0, lastSend: 0,
@@ -846,7 +846,7 @@ function netMakeRemote(id, P) {
   const team = P.t === 1 ? 1 : 0, def = netWeaponDef(P), s = P.s;
   const e = {
     id: 1000 + (NET.rid++ % 1000), name: netClean(P.n), team, isPlayer: false, isRemote: true, remoteBot: !!P.b, bot: false, peer: id,
-    pos: netPos(s, new V3()), vel: new V3(), yaw: 0, pitch: 0, lookYaw: 0, crouch: false, crouchAmt: 0,
+    pos: netPos(s, new V3()), vel: new V3(), yaw: 0, pitch: 0, lookYaw: 0, crouch: false, crouchAmt: 0, lean: 0,
     health: 100, alive: !!s[9], kills: 0, deaths: 0, assists: 0, score: 0, streak: 0, weapon: def, dmgBy: new Map(), lastForce: null,
     target: null, visible: false, lastSeenT: -99, lastShotT: -99, respawnT: 0, recoil: 0, net: { tgt: new V3(), tv: new V3(), at: 0, shots: P.f | 0, yaw: 0, pitch: 0, airT: -99 },
   };
@@ -913,6 +913,7 @@ function netApply(id, P) {
   e.net.yaw = clamp(numOr(s[3]), -1e4, 1e4); e.net.pitch = clamp(numOr(s[4]), -1.5, 1.5);
   netTrack(e, P.ts, !!s[9]);
   e.crouch = !!s[7]; e.slide = s[7] === 2; e.sprinting = !!s[8]; e.arms.adsW = s[10] ? 1 : 0; // 2 : accroupi et en glissade
+  e.lean = clamp(numOr(s[12]), -10, 10) / 10; // lean distant (protocole 11) : poseSoldier roule le buste en conséquence ; absent = 0
   const alive = !!s[9];
   e.health = clamp(numOr(s[11]), 0, 100);
   if (P.ak && typeof P.ak === 'object') NET.ak.set(id, P.ak); // événements appliqués par cet expéditeur, par expéditeur (netAckOf) : lu avant ses événements, qui le suivent dans le même état
@@ -1166,7 +1167,8 @@ function netIem(owner) { if (MATCH.online && netIsLocal(owner)) netEvent({ k: 'i
 function netPresence(e, now) {
   const r = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n, me = e === PL.ent;
   const s = [r(e.pos.x), r(e.pos.y), r(e.pos.z), r(me ? (PILOT.d ? PILOT.yaw : PL.yaw) : e.yaw, 3), r(me ? (PILOT.d ? PILOT.pitch : PL.pitch) : e.pitch, 3), r(e.vel.x, 1), r(e.vel.z, 1),
-    e.crouch ? ((e.slideT || 0) > 0 ? 2 : 1) : 0, e.sprinting ? 1 : 0, e.alive ? 1 : 0, (me ? VM.ads : e.arms.adsW) > 0.5 ? 1 : 0, Math.max(0, Math.round(e.health))];
+    e.crouch ? ((e.slideT || 0) > 0 ? 2 : 1) : 0, e.sprinting ? 1 : 0, e.alive ? 1 : 0, (me ? VM.ads : e.arms.adsW) > 0.5 ? 1 : 0, Math.max(0, Math.round(e.health)),
+    Math.round(clamp(e.lean || 0, -1, 1) * 10)]; // s[12] : lean quantifié -10..10 (protocole 11) ; les bots, jamais penchés, envoient 0
   const p = { ts: Math.round(now), n: me ? NET.nick : e.name, t: e.team, w: me ? curW().def.id : armsW(e).def.id, g: me ? curW().def.key : armsW(e).def.key, s, f: me ? NET.shots : e.arms.shots, k: e.kills, d: e.deaths, a: e.assists, sc: e.score, sk: skinOf(e), ev: netEvList(e, now) };
   const dr = fpvPub(e); if (dr) p.dr = dr; // drone kamikaze en vol (08e-fpv.js)
   const mk = mechaPub(e); if (mk) p.mk = mk; // mecha posé (08f-mecha.js)

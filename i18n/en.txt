@@ -1271,6 +1271,8 @@ Avancer ⇒ Move forward
 Reculer ⇒ Move back
 Aller à gauche ⇒ Strafe left
 Aller à droite ⇒ Strafe right
+Pencher à gauche ⇒ Lean left
+Pencher à droite ⇒ Lean right
 S'accroupir (maintenu), glisser en sprintant ⇒ Crouch (hold), slide while sprinting
 S'accroupir (bascule), glisser en sprintant ⇒ Crouch (toggle), slide while sprinting
 Arme secondaire ⇒ Secondary weapon

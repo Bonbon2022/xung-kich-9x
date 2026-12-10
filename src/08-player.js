@@ -9,7 +9,7 @@ const PL = {
   knifeT: 0, knifeNew: false, knifeHit: false, nadeState: null, nadeT: 0, cookT: 0, knifeHold: 0, knifeBtn: null, // knifeHold : part du couteau sorti (0 à 1, pour la main) ; knifeBtn : appui en cours sur le bouton couteau (knifeButton)
   lastDmgT: -9, shake: 0, suppress: 0, punchP: 0, vpP: 0, punchY: 0, vpY: 0, rollP: 0, vrollP: 0, lunge: 0, vlunge: 0,
   shots: 0, hits: 0, bestStreak: 0, ks: {}, ksSel: KS_DEFAULT.slice(), breath: 1, holding: false, deathT: 0, killer: null,
-  bobT: 0, bobA: 0, stepPh: 0, wasAir: false, runShot: false, dmgInd: [], lastRegenSnd: 0, heartT: 0, crouchToggle: false, adsWant: false,
+  bobT: 0, bobA: 0, lean: 0, leanOff: 0, stepPh: 0, wasAir: false, runShot: false, dmgInd: [], lastRegenSnd: 0, heartT: 0, crouchToggle: false, adsWant: false,
   stepOff: 0, stepV: 0, lastY: 0, lastOn: false, // vue qui glisse sur une marche (applyCamera)
   wasSprint: false, fovK: 0, // départ du sprint ; à-coup du champ de vision (degrés)
 };
@@ -364,6 +364,13 @@ function updatePlayer(dt, now) {
   // départ en sprint : la vue s'élargit d'un coup et la tête plonge vers l'avant
   if (PL.sprinting && !PL.wasSprint && PL.onGround) { PL.fovK = (PL.fovK || 0) + 3; PL.vpP -= 0.45; }
   PL.wasSprint = PL.sprinting;
+  // nghiêng đầu (lean) : Z/X (actions liées leanL/leanR, lues comme toute touche maintenue via KEYS) ; la valeur glisse vers -1 (gauche)
+  // ou +1 (droite) et revient seule à zéro. Pas de lean en sprint (il s'efface dès que la course part), ni carte de frappe ouverte ;
+  // visée, accroupi et déplacement ordinaire le permettent. e.lean la porte au corps (poseSoldier) et au réseau (netPresence)
+  const leanWant = (PL.sprinting || lockMove) ? 0 : (KEYS.KeyZ ? -1 : 0) + (KEYS.KeyX ? 1 : 0);
+  PL.lean = damp(PL.lean, leanWant, 8, dt);
+  if (!leanWant && Math.abs(PL.lean) < 0.002) PL.lean = 0;
+  e.lean = PL.lean;
 
   if (PL.knifeT > 0) {
     PL.knifeT -= dt;
@@ -474,6 +481,8 @@ function surfaceAt(p) {
 }
 /* Ressort de la vue sur une marche : pulsation (rad/s) d'un ressort à amortissement critique ; la vue rattrape le sol en 0,2 s environ, sans dépasser */
 const STEP_CAM_W = 21;
+/* Nghiêng đầu (lean) : roulis maximal de la vue (rad, ~14 degrés), décalage latéral maximal de la tête (m) et marge gardée entre la tête et un mur */
+const LEAN_ROLL = 0.244, LEAN_OFF = 0.32, LEAN_HEAD_R = 0.18;
 function applyCamera(dt, now, scoped) {
   const e = PL.ent, d = curW().def;
   PL.vpP += (-180 * PL.punchP - 16 * PL.vpP) * dt; PL.punchP += PL.vpP * dt;
@@ -511,7 +520,20 @@ function applyCamera(dt, now, scoped) {
   camera.position.set(e.pos.x, e.pos.y + PL.stepOff + PL.eyeH + Math.sin(PL.bobT * 2) * (0.012 + 0.008 * sw) * bob, e.pos.z);
   camera.position.x += Math.cos(PL.yaw) * Math.cos(PL.bobT) * 0.007 * bob; camera.position.z -= Math.sin(PL.yaw) * Math.cos(PL.bobT) * 0.007 * bob;
   camera.position.x -= Math.sin(PL.yaw) * PL.lunge; camera.position.z -= Math.cos(PL.yaw) * PL.lunge;
-  camera.rotation.set(PL.pitch + PL.punchP + sy + (Math.random() - 0.5) * sh + Math.sin(PL.bobT * 2) * 0.004 * sw * bob, PL.yaw + PL.punchY + sx + (Math.random() - 0.5) * sh, Math.cos(PL.bobT) * (0.003 + 0.005 * sw) * bob + VM.swayX * -0.02 + PL.rollP + (e.slideAmt || 0) * 0.045);
+  // nghiêng đầu : la tête se décale latéralement (au plus LEAN_OFF), bornée par la place libre du côté penché — un rayon horizontal
+  // à hauteur d'œil (rayWorld, le même que la visée) garde LEAN_HEAD_R devant le mur ; le roulis suit la part réellement appliquée
+  // (leanOff / LEAN_OFF), pour que la vue ne traverse pas le mur quand la tête est bloquée
+  let leanK = 0;
+  if (PL.lean || PL.leanOff) {
+    const rx = Math.cos(PL.yaw), rz = -Math.sin(PL.yaw);
+    let room = LEAN_OFF;
+    if (PL.lean) { const h = rayWorld(camera.position.x, camera.position.y, camera.position.z, rx * Math.sign(PL.lean), 0, rz * Math.sign(PL.lean), LEAN_OFF + LEAN_HEAD_R); if (h) room = clamp(h.t - LEAN_HEAD_R, 0, LEAN_OFF); }
+    PL.leanOff = damp(PL.leanOff, PL.lean * room, 18, dt);
+    if (Math.abs(PL.leanOff) < 0.001 && !PL.lean) PL.leanOff = 0;
+    camera.position.x += rx * PL.leanOff; camera.position.z += rz * PL.leanOff;
+    leanK = PL.leanOff / LEAN_OFF;
+  }
+  camera.rotation.set(PL.pitch + PL.punchP + sy + (Math.random() - 0.5) * sh + Math.sin(PL.bobT * 2) * 0.004 * sw * bob, PL.yaw + PL.punchY + sx + (Math.random() - 0.5) * sh, Math.cos(PL.bobT) * (0.003 + 0.005 * sw) * bob + VM.swayX * -0.02 + PL.rollP + (e.slideAmt || 0) * 0.045 - leanK * LEAN_ROLL);
   PL.yawReal = PL.yaw;
   PL.fovK = damp(PL.fovK || 0, 0, 7, dt);
   const fovT = Settings.fov * lerp(1, d.adsFov, smoothstep(0, 1, VM.ads)) * (1 + 0.085 * sw + (e.slideAmt || 0) * 0.09) + PL.fovK * lerp(1, 0.35, VM.ads);
@@ -540,7 +562,7 @@ function updateDeadPlayer(dt) {
 }
 function respawnPlayer() {
   spawnEntity(PL.ent);
-  PL.yaw = PL.ent.yaw; PL.pitch = 0; PL.eyeH = 1.62; PL.onGround = true; PL.crouchToggle = false;
+  PL.yaw = PL.ent.yaw; PL.pitch = 0; PL.eyeH = 1.62; PL.onGround = true; PL.crouchToggle = false; PL.lean = 0; PL.leanOff = 0; PL.ent.lean = 0;
   giveLoadout(); PL.ent.arms.recPend = 0;
   // l'arme en main revient toujours : le drone kamikaze et le mecha la cachent pendant qu'on les pilote, et une mort aux commandes (fpvLeave,
   // mechaExit, joueur déjà mort) ne la rendait pas ; sans killcam (mort par explosion, drone, hélicoptère), on réapparaissait les mains vides

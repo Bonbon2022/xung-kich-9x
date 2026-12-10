@@ -76,7 +76,7 @@ function rollWrist(A, G, phi, F, l0) {
 const _L = []; for (let i = 0; i < 15; i++) _L.push(new V3());
 /* avancée maximale de l'épaule gauche vers une main d'appui hors de portée (m) ; roulis maximal de la main d'appui d'un soldat autour
    de sa prise (rad, sa main figée n'épouse pas l'arme comme celle de la vue subjective) */
-const SOLDIER_PROT = 0.09, SOLDIER_ROLL = 0.35, _gripLw = new V3();
+const SOLDIER_PROT = 0.09, SOLDIER_ROLL = 0.35, SOLDIER_LEAN = 0.24, _gripLw = new V3(); // SOLDIER_LEAN : roulis maximal du buste pour un lean complet (e.lean = ±1)
 const _tmpA = new V3(), _tmpB = new V3(), _tmpC = new V3(), _tmpD = new V3();
 function rotX(v, a) { const c = Math.cos(a), s = Math.sin(a), y = v.y * c - v.z * s, z = v.y * s + v.z * c; v.y = y; v.z = z; return v; }
 
@@ -163,7 +163,7 @@ function poseSoldier(e, dt) {
   const S = e.model, J = S.J, L = _L;
   for (let i = 0; i < 15; i++) S.Jp[i].copy(J[i]);
   if (dt > 0) S.pdt = dt; // durée de cette image : le ragdoll en déduit la vitesse des articulations
-  if (S.cyc === undefined) { S.cyc = Math.random(); S.hipYaw = 0; S.aimW = 1; S.aimWV = 0; S.ld = 0; S.ldV = 0; S.wt = 0; S.wtV = 0; S.lk = 0; S.lkV = 0; S.lkp = 0; S.lkpV = 0; S.rg = 0; S.rgV = 0; S.hr = 0; S.hrV = 0; S.lean = 0; S.leanV = 0; S.sroll = 0; S.srollV = 0; S.blade = 0; S.bladeV = 0; S.twist = 0; S.twistV = 0; S.gby = 0; S.gbyV = 0; S.gbw = 0; S.gbwV = 0; S.rk = 0; S.rkV = 0; S.runW = 0; S.sprW = 0; S.airW = 0; S.lastYaw = e.yaw; S.turn = 0; S.t = Math.random() * 10; S.lastV = 0; S.fp = [0, 0]; S.fy = [0, 0]; S.fyG = [0, 0]; S.amp = 0; S.wasAir = false; S.gyL = 0; S.gyR = 0; }
+  if (S.cyc === undefined) { S.cyc = Math.random(); S.hipYaw = 0; S.aimW = 1; S.aimWV = 0; S.ld = 0; S.ldV = 0; S.wt = 0; S.wtV = 0; S.lk = 0; S.lkV = 0; S.lkp = 0; S.lkpV = 0; S.rg = 0; S.rgV = 0; S.hr = 0; S.hrV = 0; S.lean = 0; S.leanV = 0; S.ln = 0; S.lnV = 0; S.sroll = 0; S.srollV = 0; S.blade = 0; S.bladeV = 0; S.twist = 0; S.twistV = 0; S.gby = 0; S.gbyV = 0; S.gbw = 0; S.gbwV = 0; S.rk = 0; S.rkV = 0; S.runW = 0; S.sprW = 0; S.airW = 0; S.lastYaw = e.yaw; S.turn = 0; S.t = Math.random() * 10; S.lastV = 0; S.fp = [0, 0]; S.fy = [0, 0]; S.fyG = [0, 0]; S.amp = 0; S.wasAir = false; S.gyL = 0; S.gyR = 0; }
   S.t += dt;
   const v = hyp(e.vel.x, e.vel.z), c = e.crouchAmt || 0, K = S.kind || 'rifle', isP = K === 'pistol';
   // clips (06ac-loco.js)
@@ -313,6 +313,11 @@ function poseSoldier(e, dt) {
       _qD.copy(G.qT).multiply(_qI.copy(LOCO.x0.qT).invert()); _qT.premultiply(_qE.identity().slerp(_qD, w));
     }
   }
+  // nghiêng đầu (lean : e.lean de -1 à 1, posé par le joueur local ou reçu du réseau ; les bots restent à 0) : le buste roule autour
+  // de son axe avant-arrière par-dessus la pose composée, les hanches décalent un peu du même côté ; la tête ne suit qu'en partie
+  // (terme en -lnA dans _qH plus bas), pour garder le regard à peu près d'aplomb comme un vrai penché
+  const lnA = (S.lnV = sprV(S.ln, S.lnV, clamp(e.lean || 0, -1, 1), 130, 17, dt), S.ln += S.lnV * dt);
+  if (lnA) { _qT.multiply(_qE.setFromAxisAngle(_tmpG.set(0, 0, 1), -lnA * SOLDIER_LEAN)); L[J_PEL].x += lnA * 0.05; }
   L[J_CHE].set(0, SD.trunk + breath, 0).applyQuaternion(_qT).add(L[J_PEL]);
   const hunch = 0.02 + 0.03 * run + 0.02 * amp;
   const shc = _tmpA.set(0, SD.shY, -hunch).applyQuaternion(_qT).add(L[J_CHE]);
@@ -322,7 +327,7 @@ function poseSoldier(e, dt) {
   // visée, aucune : le regard suit l'arme ; avant, -tY le comptait deux fois et la tête regardait 30 degrés à gauche de l'arme)
   const tY = pYaw + twist;
   _eu.set(clamp(gp * 0.55, -0.45, 0.5) + lean * -0.62 - bob * 0.8 + 0.1 * aw * (isP ? 0 : 1) + lookP - hr * hz * (S.hitHead ? 0.9 : 0.35) + rec * 0.8,
-    tY * lerp(0.3, 0, aw) + look - hr * hx * (S.hitHead ? 0.6 : 0.2), -roll * 0.7 - 0.22 * aw * (isP ? 0.2 : 1) + hr * hx * 0.25); _qH.setFromEuler(_eu);
+    tY * lerp(0.3, 0, aw) + look - hr * hx * (S.hitHead ? 0.6 : 0.2), -roll * 0.7 - lnA * SOLDIER_LEAN * 0.55 - 0.22 * aw * (isP ? 0.2 : 1) + hr * hx * 0.25); _qH.setFromEuler(_eu);
   // (la tête du clip part de 30 degrés en arrière : réduite, le ressort d'impact la secoue déjà, et un second tir doit rester possible)
   if (HIT) _qH.premultiply(hitDelta(HIT.qH, LOCO.hit0.qH, S.hK * (S.hitHead ? 0.6 : 0.35)));
   L[J_HEAD].set(0.05 * aw * (isP ? 0 : 1), SD.head[1] - 0.035 * aw * (isP ? 0.3 : 1), SD.head[2] - hunch * 0.4 - 0.025 * aw).applyQuaternion(_qH).add(L[J_CHE]);

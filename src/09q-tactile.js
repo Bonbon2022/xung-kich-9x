@@ -59,7 +59,7 @@ function touchDetect() {
 function touchReset() {
   TC.move = null; TC.look = null; TC.fire.clear(); TC.ads = null; TC.qs = null; TC.tap = null; PL.knifeBtn = null;
   TOUCH.mx = TOUCH.mz = 0; TOUCH.sprint = false; TC.runOn = false; TC.stickRun = false;
-  KEYS.Space = false; KEYS.ShiftLeft = false;
+  KEYS.Space = false; KEYS.ShiftLeft = false; KEYS.KeyZ = false; KEYS.KeyX = false;
   if (!TOUCH.on) return;
   PL.held = false; PL.adsWant = false;
   if (TC.root) { TC.el.stick.classList.remove('on'); TC.el.stick.querySelector('b').style.transform = ''; for (const b of TC.root.querySelectorAll('.tcb.on')) b.classList.remove('on'); }
@@ -81,6 +81,8 @@ const TC_ICONS = {
   chat: '<path d="M4.5 5.5h15v10h-8l-4.5 4v-4h-2.5z"/>',
   run: '<path d="M13 3.5L6.5 13.5H12l-1 7 6.5-10H12z"/>',
   breath: '<path d="M4 12c2-4 4-4 6 0s4 4 6 0 3-3 4-1.5"/>',
+  leanL: '<path d="M14.5 4.5L7 12l7.5 7.5"/>',
+  leanR: '<path d="M9.5 4.5L17 12l-7.5 7.5"/>',
   boom: '<path d="M12 3l1.8 5 5-2-2.6 4.6 4.8 2.2-5.2 1 1 5.2-4.8-3-4.8 3 1-5.2-5.2-1 4.8-2.2L5.2 6l5 2z"/>',
   // séries (les mêmes que celles du HUD de l'ordinateur, catalogue KSDEF) : les boutons des emplacements prennent celle de la série de la classe (touchKsIcons)
   ...Object.fromEntries(KS_IDS.map((k) => [k, KSDEF[k].icon])),
@@ -98,6 +100,8 @@ const TC_BTNS = [
   ['knife', 'tc-knife', 'knife', _t('Couteau'), 'hold', (d) => knifeButton(d)], // appui bref : un coup ; maintenu : couteau en main (08-player.js)
   ['pick', 'tc-pick', 'pick', _t('Ramasser'), 'tap', () => { if (!mechaUse()) swapWithDrop(); }], // à portée de son mecha, ou à bord : monter, descendre (08g-mecha-pilote.js)
   ['breath', 'tc-breath', 'breath', _t('Retenir son souffle'), 'hold', (d) => { KEYS.ShiftLeft = d; }],
+  ['leanL', 'tc-lean-l l', 'leanL', _t('Pencher à gauche'), 'hold', (d) => { KEYS.KeyZ = d; }], // lean : même drapeau que le clavier (08-player.js), comme Sauter écrit KEYS.Space
+  ['leanR', 'tc-lean-r', 'leanR', _t('Pencher à droite'), 'hold', (d) => { KEYS.KeyX = d; }],
   ['ks1', 'tc-ks tc-ks0', 'uav', _t('Première série'), 'tap', () => useKs(0)],
   ['ks2', 'tc-ks tc-ks1', 'air', _t('Deuxième série'), 'tap', () => useKs(1)],
   ['ks3', 'tc-ks tc-ks2', 'heli', _t('Troisième série'), 'tap', () => useKs(2)],

@@ -10,6 +10,7 @@
    ========================================================================== */
 const BIND_DEFS = [
   ['fwd', 'KeyW', _t('Avancer')], ['back', 'KeyS', _t('Reculer')], ['left', 'KeyA', _t('Aller à gauche')], ['right', 'KeyD', _t('Aller à droite')],
+  ['leanL', 'KeyZ', _t('Pencher à gauche')], ['leanR', 'KeyX', _t('Pencher à droite')], // pencher la tête (08-player.js) : Z/X, libres et voisins des touches de déplacement ; Q (changer d'arme) et E (ramasser) restent intouchés
   ['jump', 'Space', _t('Sauter')], ['sprint', 'ShiftLeft', _t('Sprinter, retenir son souffle en lunette')],
   ['crouch', 'ControlLeft', _t('S\u0027accroupir (maintenu), glisser en sprintant')], ['crouchT', 'KeyC', _t('S\u0027accroupir (bascule), glisser en sprintant')],
   ['reload', 'KeyR', _t('Recharger')], ['w1', 'Digit1', _t('Arme principale')], ['w2', 'Digit2', _t('Arme secondaire')], ['swap', 'KeyQ', _t('Changer d\u0027arme')],

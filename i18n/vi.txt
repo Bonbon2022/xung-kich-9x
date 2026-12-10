@@ -1265,6 +1265,8 @@ Avancer ⇒ Tiến lên
 Reculer ⇒ Lùi lại
 Aller à gauche ⇒ Sang trái
 Aller à droite ⇒ Sang phải
+Pencher à gauche ⇒ Nghiêng trái
+Pencher à droite ⇒ Nghiêng phải
 S'accroupir (maintenu), glisser en sprintant ⇒ Ngồi xổm (giữ), trượt khi chạy nước rút
 S'accroupir (bascule), glisser en sprintant ⇒ Ngồi xổm (bật/tắt), trượt khi chạy nước rút
 Arme secondaire ⇒ Vũ khí phụ

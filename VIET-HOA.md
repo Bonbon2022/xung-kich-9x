@@ -524,7 +524,87 @@ auto/eco tắt/fpsMax '0' hoạt động như gốc; không lỗi JS của game.
 harness: seed thiếu `sv` nên game ép quality về 'auto' như settings đời cũ, và init script ghi đè
 `dc_settings` sau mỗi lần tải trang — đã sửa harness, không liên quan code game.)
 
-## 13. Cách build lại
+## 13. Nghiêng đầu (lean) — tính năng mới (2026-12-10)
+
+Người chơi giữ phím để nghiêng đầu/thân trên ra khỏi chỗ nấp (như các FPS chiến thuật): camera lăn
+(roll) ~14° và đầu dịch ngang tối đa 0,32 m về phía nghiêng; lính của người khác cũng nghiêng thân
+trên tương ứng. Tư thế lính vốn dựng bằng code (`poseSoldier`) nên **không cần clip Mixamo**.
+
+### 13.1 Phím: `leanL` = Z, `leanR` = X — `src/08a-binds.js`, `src/08-player.js`
+
+- Hai action mới trong `BIND_DEFS`: `leanL` mặc định `KeyZ` (« Pencher à gauche » → *Lean left* /
+  « Nghiêng trái »), `leanR` mặc định `KeyX` (« Pencher à droite » → *Lean right* / « Nghiêng phải »);
+  đổi được trong Options > Commandes như mọi action (qua `keyCanon`, nhãn hiện trong trình sửa phím).
+  Từ điển: 1.619 → **1.621 khóa**, en/vi cân bằng, `check_i18n.py` 0 lỗi.
+- **Vì sao Z/X mà không phải Q/E:** `KeyQ` đang là đổi súng (swap) và `KeyE` là nhặt đồ/use — hai
+  phím cơ bắp của người chơi, không đụng vào. Z/X trống, nằm sát cụm WASD, và giữ bằng ngón út/trỏ
+  của tay trái trong lúc tay phải giữ chuột. Lưu ý: X vốn là phím phụ hủy bản đồ chọn chuỗi hạ gục
+  khi bản đồ đang mở (`ksMapKey`) — không xung đột: khi bản đồ mở, `onKey` xử lý bản đồ trước và
+  không ghi `KEYS`, nên lean không kích hoạt trong lúc chọn điểm thả.
+- Cơ chế giữ phím: đọc `KEYS.KeyZ`/`KEYS.KeyX` (đã qua `keyCanon`) trong `updatePlayer` như
+  crouch/sprint. Giá trị `PL.lean` lướt về −1/+1 bằng `damp` λ=8 (≈ 7–8/s), thả phím tự về 0.
+  **Quy tắc:** đang sprint (`PL.sprinting`) thì lean ép về 0 — bắt đầu chạy là hết nghiêng; nghiêng
+  được khi ngắm ADS, khi ngồi xổm và khi đi thường. Đạn vẫn tính từ camera như cũ nên điểm ngắm/
+  nguồn đạn đi theo đầu đã nghiêng tự nhiên, không sửa độ chính xác.
+
+### 13.2 Camera và chặn xuyên tường — `applyCamera`, `src/08-player.js`
+
+- Áp tại đúng điểm dựng camera mỗi frame (`applyCamera`): roll cộng thêm `−leanK × LEAN_ROLL`
+  (`LEAN_ROLL = 0,244` rad ≈ 14°) và vị trí cộng `right × PL.leanOff`, với `right = (cos yaw, −sin yaw)`.
+- **Chặn xuyên tường:** độ dịch thực tế bị kẹp bởi khoảng trống phía nghiêng — một tia ngang
+  `rayWorld` (helper va chạm sẵn có của game, cùng loại tia đường đạn dùng) bắn từ vị trí mắt theo
+  hướng nghiêng, dài `LEAN_OFF + LEAN_HEAD_R` (0,32 + 0,18 m); độ dịch cho phép =
+  `clamp(hit.t − 0,18; 0; 0,32)`. Roll cũng tỉ lệ theo phần dịch *thực áp* (`leanK = leanOff/0,32`)
+  nên đầu bị tường chặn thì view cũng nghiêng ít lại, không "chui" qua tường. Viewmodel đi theo
+  camera như bình thường.
+
+### 13.3 Đồng bộ mạng: NET_PROTO 10 → 11 — `src/09c-net.js`
+
+- Gói trạng thái `netPresence` thêm **`s[12]` = lean lượng tử hóa** `round(lean × 10)` (−10..10);
+  `netApply` giải mã `e.lean = clamp(s[12], −10, 10)/10` (thiếu trường → 0). Bot không nghiêng
+  (gửi 0). Vẫn tăng proto 10 → 11 vì định dạng gói đổi: hai bản khác proto không vào chung phòng
+  được (handshake `hi.v` đã kiểm tra sẵn).
+- Phía nhận: `poseSoldier` (`src/06b-soldier.js`) đọc `e.lean` qua lò xo riêng `S.ln`/`S.lnV`:
+  thân trên lăn quanh trục trước–sau tối đa `SOLDIER_LEAN = 0,24` rad (nhân thêm vào quaternion
+  thân `_qT` sau khi pose đã hợp thành), hông dịch nhẹ 0,05 m cùng phía, đầu chỉ theo 55% để giữ
+  ánh nhìn gần thăng bằng. Cùng đường pose này áp cho cả lính của chính người chơi (thân vô hình
+  chỉ để đổ bóng, và killcam nếu phát lại qua pose).
+
+### 13.4 Cảm ứng — `src/09q-tactile.js`, `shell.html`
+
+- Thêm 2 nút giữ `leanL`/`leanR` vào `TC_BTNS` (icon chevron, class đặt chỗ `tc-lean-l`/`tc-lean-r`
+  trong shell.html), viết thẳng `KEYS.KeyZ`/`KEYS.KeyX` — đúng mẫu nút Nhảy (`KEYS.Space`) và Nín
+  thở (`KEYS.ShiftLeft`); `touchReset` nhả thêm hai cờ này. Nút hiện trong trình chỉnh bố cục
+  tactile như mọi nút khác (người chơi tự dời/bỏ được); ở chế độ mecha/drone chúng tự ẩn như các
+  nút không liên quan. (File `09qe-pavetactile.js` là *trackpad* máy tính, không phải nút cảm ứng —
+  nút cảm ứng nằm ở `09q-tactile.js`.)
+
+### 13.5 Kiểm chứng (headless Chromium, bản build local, SwiftShader)
+
+Script `lean-test.js` (test-rig), seed `dc_settings` {lang 'vi', sv 8}: **24/24 PASS** — menu
+Options > Commandes (qua chính hàm `bindEditor`) liệt kê « Nghiêng trái »/« Nghiêng phải » với phím
+Z/X; `keyCanon` và các phím cũ Q (đổi súng) / E (nhặt đồ) / C (ngồi) không đổi; nút cảm ứng ghi
+đúng cờ `KEYS.KeyZ`/`KeyX`. Trong trận solo thật (hook `MATCH_COUNTDOWN=0`, `LOCK.fallback`):
+giữ X tổng hợp → `PL.lean` → +0,87 (mẫu lấy khi > 0,85), roll camera đổi −0,196 rad, độ dịch đầu
+đo từ `camera.position` = đúng `PL.leanOff` (0,256 m, khớp tới 3 chữ số thập phân); thả phím →
+lean/offset về ~0; giữ Z → lean −0,86, roll ngược dấu; đang nghiêng mà sprint (Shift+W, tốc độ
+thật > 3 m/s) → lean bị ép về ~0 dù vẫn giữ X; gọi `netPresence` khi lean ≠ 0 → gói có 13 trường,
+`s[12] = 9` khớp `round(lean × 10)`; pose phía nhận: đặt `e.lean = ±1` cho một bot rồi gọi
+`poseSoldier` → lò xo `S.ln` → ±1, khớp ngực dịch +0,10 m (phải) / −0,11 m (trái) so với pose
+thẳng. Không lỗi JS của game. (Vòng chạy đầu có 1 FAIL giả ở phép đo độ dịch đầu: mẫu "gốc" bị
+lấy trúng khoảnh khắc camera chưa ở mắt người chơi — đã siết điều kiện mẫu: camera phải cách điểm
+mắt kỳ vọng < 0,6 m; vòng hai 24/24.)
+
+### 13.6 Giới hạn
+
+- Chưa kiểm chứng hai người chơi thật qua PeerJS (máy ảo không dựng được phiên P2P hai đầu thật):
+  phần đã kiểm là đóng gói/giải mã gói và pose phía nhận trong cùng trang; đường relay host/client
+  dùng chung `netPresence`/`netApply` nên rủi ro còn lại thấp, nhưng cần một trận online thật để
+  xác nhận mắt thấy lính đối phương nghiêng.
+- Killcam phát lại từ dữ liệu ghi riêng (vị trí/hướng), không ghi lean — trong killcam lính không
+  nghiêng lại, chỉ tư thế tại chỗ.
+
+## 14. Cách build lại
 
 ```bash
 python3 build.py   # sinh dist/riposte-frontline.html, đã nhúng cả I18N_EN và I18N_VI
