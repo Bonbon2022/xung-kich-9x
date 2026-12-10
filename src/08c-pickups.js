@@ -144,7 +144,7 @@ function updateDrops(dt) {
 }
 function dropSwapAllowed() { const P = PL.ent; return P.alive && P.arms.switching <= 0 && PL.knifeT <= 0 && !PL.nadeState && !KS.mode && !MECHA_P.me; }
 
-/* E (bouton Ramasser au doigt, X maintenu à la manette : padReloadUse) : échange l'arme en main contre l'arme au sol visée */
+/* F (bouton Ramasser au doigt, X maintenu à la manette : padReloadUse) : échange l'arme en main contre l'arme au sol visée */
 function swapWithDrop() {
   const d = DROP.cur, P = PL.ent, A = P.arms;
   if (!d || !dropSwapAllowed() || MATCH.state !== 'playing') return;

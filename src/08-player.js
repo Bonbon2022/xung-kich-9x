@@ -40,7 +40,7 @@ function curW() { return armsW(PL.ent); }
 /* ---------- Entrées ---------- */
 function onKey(e, down) {
   if (CHAT.open) return; // saisie d'un message : les touches ne commandent plus le soldat
-  if (down && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyF') && (MATCH.state === 'killcam' || (MATCH.state === 'playing' && !PL.ent.alive))) { e.preventDefault(); kcSkip(); return; }
+  if (down && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyV') && (MATCH.state === 'killcam' || (MATCH.state === 'playing' && !PL.ent.alive))) { e.preventDefault(); kcSkip(); return; } // touche brute : Espace, Entrée ou la touche du couteau (V par défaut) passent la killcam
   if (MATCH.state !== 'playing' && MATCH.state !== 'paused') return;
   const c = keyCanon(e.code); // touche liée à une action : on reçoit la touche par défaut de cette action (08a-binds.js)
   if (!c) return;
@@ -49,17 +49,17 @@ function onKey(e, down) {
   if (['Space', 'ArrowUp', 'ArrowDown'].includes(c)) e.preventDefault();
   if (KS.map.open && down) { ksMapKey(c); if (c !== 'Escape') { e.preventDefault(); return; } }
   const was = KEYS[c]; KEYS[c] = down;
-  if (!down || was) { if (!down && c === 'KeyG') releaseNade(); if (!down && c === 'KeyF') knifeButton(false); return; }
+  if (!down || was) { if (!down && c === 'KeyG') releaseNade(); if (!down && c === 'KeyV') knifeButton(false); return; }
   if (PILOT.d) return; // drone en vol : les touches ne servent qu'à le piloter (KEYS, lu par fpvPlayer)
-  if (MECHA_P.me) { if (c === 'KeyE') mechaUse(); return; } // à bord du mecha : les touches le pilotent (mechaPilot), E fait descendre
+  if (MECHA_P.me) { if (c === 'KeyF') mechaUse(); return; } // à bord du mecha : les touches le pilotent (mechaPilot), F fait descendre
   if (adsToggleMode() && ADS_UNAIM.has(c)) PL.adsWant = false; // visée en bascule : recharger, changer d'arme, courir la rangent
   if (c === 'KeyR') startReload();
   else if (c === 'Digit1') switchWeapon(0);
   else if (c === 'Digit2') switchWeapon(1);
-  else if (c === 'KeyQ' && e.getModifierState && !e.getModifierState('Control')) quickSwap();
-  else if (c === 'KeyF') knifeButton(true, true);
+  else if (c === 'KeyZ' && e.getModifierState && !e.getModifierState('Control')) quickSwap();
+  else if (c === 'KeyV') knifeButton(true, true);
   else if (c === 'KeyG') cookNade();
-  else if (c === 'KeyE') { if (!mechaUse()) swapWithDrop(); } // à portée de son mecha : on monte à bord
+  else if (c === 'KeyF') { if (!mechaUse()) swapWithDrop(); } // à portée de son mecha : on monte à bord
   else if (c === 'KeyC') { if (!trySlide()) PL.crouchToggle = !PL.crouchToggle; }
   else if (c === 'ControlLeft') trySlide();
   else if (c === 'Digit4') useKs(0);
@@ -109,7 +109,7 @@ function switchWeapon(i) {
   if (PL.knifeOut) { knifeStow(i); return; }
   PL.ent.busy = false; ctlSwitch(PL.ent, i);
 }
-/* Changer d'arme (Q, molette, bouton) : l'autre arme, ou, couteau en main, celle qu'on tenait avant */
+/* Changer d'arme (Z, molette, bouton) : l'autre arme, ou, couteau en main, celle qu'on tenait avant */
 function quickSwap() { switchWeapon(PL.knifeOut ? PL.cur : 1 - PL.cur); }
 function knife() {
   if (PL.knifeT > 0 || PL.nadeState || !PL.ent.alive || KS.mode || playHold()) return;
@@ -134,7 +134,7 @@ function knifePick() {
   return best;
 }
 /* Couteau en main, comme dans Counter-Strike : on court plus vite (KNIFE_MOVE), le clic donne un coup, l'arme ne tire plus ni ne se vise. Maintenir le bouton
-   couteau (F, bouton à l'écran, R3) le sort ; une touche d'arme (1, 2, Q, molette, Changer d'arme) le range. Un appui bref reste un coup de couteau. Il part au
+   couteau (V, bouton à l'écran, R3) le sort ; une touche d'arme (1, 2, Z, molette, Changer d'arme) le range. Un appui bref reste un coup de couteau. Il part au
    relâchement, pour qu'on sache s'il fallait sortir le couteau, sauf si un ennemi est à portée ou si le couteau est déjà en main : là le coup part tout de suite,
    en plein corps à corps l'attente ne vaut pas la peine. */
 const KNIFE_HOLD = 0.3;
@@ -143,7 +143,7 @@ function knifeButton(down, key) {
     if (PL.knifeBtn) return;
     const hit = PL.knifeOut || !!knifePick();
     if (hit) knife();
-    PL.knifeBtn = { t: 0, hit, eq: false, key: !!key }; // eq : le couteau a été sorti par cet appui ; key : appui au clavier (KEYS.KeyF dit s'il dure)
+    PL.knifeBtn = { t: 0, hit, eq: false, key: !!key }; // eq : le couteau a été sorti par cet appui ; key : appui au clavier (KEYS.KeyV dit s'il dure)
   } else {
     const b = PL.knifeBtn; PL.knifeBtn = null;
     if (b && !b.hit && !b.eq) knife();
@@ -151,7 +151,7 @@ function knifeButton(down, key) {
 }
 function knifeButtonTick(dt) {
   const b = PL.knifeBtn; if (!b) return;
-  if (MATCH.state !== 'playing' || (b.key && !KEYS.KeyF)) { PL.knifeBtn = null; return; } // pause, ou touche lâchée sans que le jeu l'ait su (fenêtre quittée) : le relâchement ne viendra pas
+  if (MATCH.state !== 'playing' || (b.key && !KEYS.KeyV)) { PL.knifeBtn = null; return; } // pause, ou touche lâchée sans que le jeu l'ait su (fenêtre quittée) : le relâchement ne viendra pas
   if (PL.knifeOut || b.eq) return;
   if ((b.t += dt) >= KNIFE_HOLD && knifeDraw()) b.eq = true; // (un geste en cours, grenade ou changement d'arme, retarde la sortie jusqu'à ce qu'il finisse)
 }
@@ -364,10 +364,10 @@ function updatePlayer(dt, now) {
   // départ en sprint : la vue s'élargit d'un coup et la tête plonge vers l'avant
   if (PL.sprinting && !PL.wasSprint && PL.onGround) { PL.fovK = (PL.fovK || 0) + 3; PL.vpP -= 0.45; }
   PL.wasSprint = PL.sprinting;
-  // nghiêng đầu (lean) : Z/X (actions liées leanL/leanR, lues comme toute touche maintenue via KEYS) ; la valeur glisse vers -1 (gauche)
+  // nghiêng đầu (lean) : Q/E (actions liées leanL/leanR, lues comme toute touche maintenue via KEYS) ; la valeur glisse vers -1 (gauche)
   // ou +1 (droite) et revient seule à zéro. Pas de lean en sprint (il s'efface dès que la course part), ni carte de frappe ouverte ;
   // visée, accroupi et déplacement ordinaire le permettent. e.lean la porte au corps (poseSoldier) et au réseau (netPresence)
-  const leanWant = (PL.sprinting || lockMove) ? 0 : (KEYS.KeyZ ? -1 : 0) + (KEYS.KeyX ? 1 : 0);
+  const leanWant = (PL.sprinting || lockMove) ? 0 : (KEYS.KeyQ ? -1 : 0) + (KEYS.KeyE ? 1 : 0);
   PL.lean = damp(PL.lean, leanWant, 8, dt);
   if (!leanWant && Math.abs(PL.lean) < 0.002) PL.lean = 0;
   e.lean = PL.lean;

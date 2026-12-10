@@ -26,7 +26,7 @@ function trackpadOn() { return !TOUCH.on && !PAD.drive && (Settings.tpMode === '
 /* La visée se bascule (au lieu de se tenir) : au pavé tactile, ou à la souris si le joueur l'a choisi */
 function adsToggleMode() { return trackpadOn() || !!Settings.adsToggle; }
 /* Actions qui font quitter la visée en bascule : à la fin du rechargement ou d'une course, on ne revient pas en visée sans l'avoir voulu */
-const ADS_UNAIM = new Set(['KeyR', 'Digit1', 'Digit2', 'KeyQ', 'KeyF', 'KeyG', 'KeyE', 'Digit4', 'Digit5', 'Digit6', 'ShiftLeft']);
+const ADS_UNAIM = new Set(['KeyR', 'Digit1', 'Digit2', 'KeyZ', 'KeyV', 'KeyG', 'KeyF', 'Digit4', 'Digit5', 'Digit6', 'ShiftLeft']); // codes canoniques : échange (Z), couteau (V), grenade (G), usage (F), séries, course — jamais Q/E : pencher en visée est une fonction, pas une sortie de visée
 /* Réglage changé (Options) ou pavé tactile vu : les commandes d'avant sont lâchées, la classe du corps montre ou cache les rangées d'options du pavé (shell.html,
    data-tp) sans reconstruire la liste, qui défile peut-être en ce moment même sous le doigt */
 function trackpadSync() {

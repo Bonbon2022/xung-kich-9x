@@ -59,7 +59,7 @@ function touchDetect() {
 function touchReset() {
   TC.move = null; TC.look = null; TC.fire.clear(); TC.ads = null; TC.qs = null; TC.tap = null; PL.knifeBtn = null;
   TOUCH.mx = TOUCH.mz = 0; TOUCH.sprint = false; TC.runOn = false; TC.stickRun = false;
-  KEYS.Space = false; KEYS.ShiftLeft = false; KEYS.KeyZ = false; KEYS.KeyX = false;
+  KEYS.Space = false; KEYS.ShiftLeft = false; KEYS.KeyQ = false; KEYS.KeyE = false;
   if (!TOUCH.on) return;
   PL.held = false; PL.adsWant = false;
   if (TC.root) { TC.el.stick.classList.remove('on'); TC.el.stick.querySelector('b').style.transform = ''; for (const b of TC.root.querySelectorAll('.tcb.on')) b.classList.remove('on'); }
@@ -100,8 +100,8 @@ const TC_BTNS = [
   ['knife', 'tc-knife', 'knife', _t('Couteau'), 'hold', (d) => knifeButton(d)], // appui bref : un coup ; maintenu : couteau en main (08-player.js)
   ['pick', 'tc-pick', 'pick', _t('Ramasser'), 'tap', () => { if (!mechaUse()) swapWithDrop(); }], // à portée de son mecha, ou à bord : monter, descendre (08g-mecha-pilote.js)
   ['breath', 'tc-breath', 'breath', _t('Retenir son souffle'), 'hold', (d) => { KEYS.ShiftLeft = d; }],
-  ['leanL', 'tc-lean-l l', 'leanL', _t('Pencher à gauche'), 'hold', (d) => { KEYS.KeyZ = d; }], // lean : même drapeau que le clavier (08-player.js), comme Sauter écrit KEYS.Space
-  ['leanR', 'tc-lean-r', 'leanR', _t('Pencher à droite'), 'hold', (d) => { KEYS.KeyX = d; }],
+  ['leanL', 'tc-lean-l l', 'leanL', _t('Pencher à gauche'), 'hold', (d) => { KEYS.KeyQ = d; }], // lean : même drapeau que le clavier (08-player.js), comme Sauter écrit KEYS.Space
+  ['leanR', 'tc-lean-r', 'leanR', _t('Pencher à droite'), 'hold', (d) => { KEYS.KeyE = d; }],
   ['ks1', 'tc-ks tc-ks0', 'uav', _t('Première série'), 'tap', () => useKs(0)],
   ['ks2', 'tc-ks tc-ks1', 'air', _t('Deuxième série'), 'tap', () => useKs(1)],
   ['ks3', 'tc-ks tc-ks2', 'heli', _t('Troisième série'), 'tap', () => useKs(2)],

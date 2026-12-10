@@ -1,7 +1,7 @@
 /* ==========================================================================
    MECHA PILOTÉ (série à 13)
    Posé, le mecha attend sur place et tire seul sur les ennemis qu'il voit (08f-mecha.js). Son propriétaire monte à bord en s'approchant
-   à moins de MECHA_P.reach m (E, bouton Mecha au doigt, X maintenu à la manette : l'invite sous le réticule le dit) ; son soldat disparaît
+   à moins de MECHA_P.reach m (F, bouton Mecha au doigt, X maintenu à la manette : l'invite sous le réticule le dit) ; son soldat disparaît
    dans la verrière, à l'abri tant que le mecha tient (les balles et les souffles le font chauffer). La même commande le fait descendre (posé
    au sol, pas en plein saut). Quand il surchauffe, il clignote, l'alarme sonne, il faut sortir : à pleine surchauffe il explose, et le pilote
    resté à bord meurt (mechaOverheat).
@@ -27,7 +27,7 @@ function mechaNear() {
   for (const me of MECHAS) if (me.owner === e && me.local && me.state === 'fight' && !me.pilot && hyp(me.pos.x - e.pos.x, me.pos.z - e.pos.z) < MECHA_P.reach && Math.abs(me.pos.y - e.pos.y) < 2.5) return me;
   return null;
 }
-/* La commande d'usage (E, bouton, X maintenu) : descendre, ou monter ; faux si rien à faire (elle sert alors à ramasser une arme) */
+/* La commande d'usage (F, bouton, X maintenu) : descendre, ou monter ; faux si rien à faire (elle sert alors à ramasser une arme) */
 function mechaUse() {
   if (MECHA_P.me) { if (!MECHA_P.me.air) mechaExit(MECHA_P.me); return true; } // (pas en plein saut)
   const me = mechaNear(); if (!me) return false;

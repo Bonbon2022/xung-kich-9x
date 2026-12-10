@@ -530,17 +530,16 @@ Người chơi giữ phím để nghiêng đầu/thân trên ra khỏi chỗ n�
 (roll) ~14° và đầu dịch ngang tối đa 0,32 m về phía nghiêng; lính của người khác cũng nghiêng thân
 trên tương ứng. Tư thế lính vốn dựng bằng code (`poseSoldier`) nên **không cần clip Mixamo**.
 
-### 13.1 Phím: `leanL` = Z, `leanR` = X — `src/08a-binds.js`, `src/08-player.js`
+### 13.1 Phím: `leanL`/`leanR` — `src/08a-binds.js`, `src/08-player.js`
 
-- Hai action mới trong `BIND_DEFS`: `leanL` mặc định `KeyZ` (« Pencher à gauche » → *Lean left* /
-  « Nghiêng trái »), `leanR` mặc định `KeyX` (« Pencher à droite » → *Lean right* / « Nghiêng phải »);
-  đổi được trong Options > Commandes như mọi action (qua `keyCanon`, nhãn hiện trong trình sửa phím).
+- Hai action mới trong `BIND_DEFS`: `leanL` (« Pencher à gauche » → *Lean left* / « Nghiêng trái »),
+  `leanR` (« Pencher à droite » → *Lean right* / « Nghiêng phải »); đổi được trong Options >
+  Commandes như mọi action (qua `keyCanon`, nhãn hiện trong trình sửa phím).
   Từ điển: 1.619 → **1.621 khóa**, en/vi cân bằng, `check_i18n.py` 0 lỗi.
-- **Vì sao Z/X mà không phải Q/E:** `KeyQ` đang là đổi súng (swap) và `KeyE` là nhặt đồ/use — hai
-  phím cơ bắp của người chơi, không đụng vào. Z/X trống, nằm sát cụm WASD, và giữ bằng ngón út/trỏ
-  của tay trái trong lúc tay phải giữ chuột. Lưu ý: X vốn là phím phụ hủy bản đồ chọn chuỗi hạ gục
-  khi bản đồ đang mở (`ksMapKey`) — không xung đột: khi bản đồ mở, `onKey` xử lý bản đồ trước và
-  không ghi `KEYS`, nên lean không kích hoạt trong lúc chọn điểm thả.
+- **Bản đầu (cùng ngày): Z/X** — vì lúc đó `KeyQ` là đổi súng (swap) và `KeyE` là nhặt đồ/use nên
+  không đụng vào. **Ngay sau đó đã chuẩn hóa sang Q/E** (đúng chuẩn FPS) kèm hoán đổi các phím
+  liên quan — xem mục 14. X vẫn giữ vai trò phím phụ hủy bản đồ chọn chuỗi hạ gục khi bản đồ đang
+  mở (`ksMapKey`): X không còn thuộc action nào nên `keyCanon` cho qua nguyên vẹn, không xung đột.
 - Cơ chế giữ phím: đọc `KEYS.KeyZ`/`KEYS.KeyX` (đã qua `keyCanon`) trong `updatePlayer` như
   crouch/sprint. Giá trị `PL.lean` lướt về −1/+1 bằng `damp` λ=8 (≈ 7–8/s), thả phím tự về 0.
   **Quy tắc:** đang sprint (`PL.sprinting`) thì lean ép về 0 — bắt đầu chạy là hết nghiêng; nghiêng
@@ -573,8 +572,9 @@ trên tương ứng. Tư thế lính vốn dựng bằng code (`poseSoldier`) n�
 ### 13.4 Cảm ứng — `src/09q-tactile.js`, `shell.html`
 
 - Thêm 2 nút giữ `leanL`/`leanR` vào `TC_BTNS` (icon chevron, class đặt chỗ `tc-lean-l`/`tc-lean-r`
-  trong shell.html), viết thẳng `KEYS.KeyZ`/`KEYS.KeyX` — đúng mẫu nút Nhảy (`KEYS.Space`) và Nín
-  thở (`KEYS.ShiftLeft`); `touchReset` nhả thêm hai cờ này. Nút hiện trong trình chỉnh bố cục
+  trong shell.html), viết thẳng cờ `KEYS` của mã canonical lean — đúng mẫu nút Nhảy (`KEYS.Space`) và
+  Nín thở (`KEYS.ShiftLeft`); `touchReset` nhả thêm hai cờ này. (Mã canonical lúc đầu là
+  `KeyZ`/`KeyX`, sau chuẩn hóa mục 14 là `KeyQ`/`KeyE` — cả nút cảm ứng lẫn `touchReset` đã đổi theo.) Nút hiện trong trình chỉnh bố cục
   tactile như mọi nút khác (người chơi tự dời/bỏ được); ở chế độ mecha/drone chúng tự ẩn như các
   nút không liên quan. (File `09qe-pavetactile.js` là *trackpad* máy tính, không phải nút cảm ứng —
   nút cảm ứng nằm ở `09q-tactile.js`.)
@@ -604,7 +604,67 @@ mắt kỳ vọng < 0,6 m; vòng hai 24/24.)
 - Killcam phát lại từ dữ liệu ghi riêng (vị trí/hướng), không ghi lean — trong killcam lính không
   nghiêng lại, chỉ tư thế tại chỗ.
 
-## 14. Cách build lại
+## 14. Chuẩn hóa phím theo chuẩn FPS (2026-12-10)
+
+Sau khi lean ra mắt với Z/X (mục 13), đối chiếu với các FPS phổ biến (Siege, PUBG, Tarkov… đều
+nghiêng bằng Q/E, tương tác bằng F, cận chiến bằng V) thì đổi mặc định cho khớp thói quen người
+chơi. Chỉ đổi **mã canonical mặc định trong `BIND_DEFS`** (`src/08a-binds.js`) và mọi chỗ đọc mã
+cứng — nhãn i18n giữ nguyên, `NET_PROTO` giữ nguyên (phím là việc cục bộ), không thêm khóa dịch.
+
+### 14.1 Bảng ánh xạ cũ → mới
+
+| Action | Cũ | Mới | Ghi chú |
+|---|---|---|---|
+| `leanL` (nghiêng trái) | `KeyZ` | **`KeyQ`** | chuẩn Q/E quốc tế |
+| `leanR` (nghiêng phải) | `KeyX` | **`KeyE`** | chuẩn Q/E quốc tế |
+| `swap` (đổi súng nhanh) | `KeyQ` | **`KeyZ`** | giữ tính năng, dời sang đúng phím lean vừa bỏ trống — không bỏ hẳn |
+| `use` (nhặt súng / lên–xuống mecha) | `KeyE` | **`KeyF`** | chuẩn tương tác hiện đại |
+| `knife` (dao) | `KeyF` | **`KeyV`** | chuẩn cận chiến |
+
+`KeyX` không còn thuộc action nào; nó vẫn là phím phụ hủy bản đồ chuỗi hạ gục trong `ksMapKey`
+(`src/08b-killstreaks.js`) vì `keyCanon` cho mã không-liên-kết đi qua nguyên vẹn.
+
+### 14.2 Các điểm đã rà và sửa theo
+
+- **`src/08-player.js` (`onKey`)**: nhánh canonical đổi theo — `quickSwap` đọc `KeyZ`, `knifeButton`
+  (cả nhấn lẫn nhả, và cờ giữ `KEYS.KeyV` trong `knifeButtonTick`) đọc `KeyV`, `use`/`mechaUse`/
+  `swapWithDrop` và nhánh đang-ở-trong-mecha (« F fait descendre ») đọc `KeyF`; `updatePlayer` đọc
+  lean qua `KEYS.KeyQ`/`KEYS.KeyE`. Reset lean khi hồi sinh giữ nguyên.
+- **Bỏ qua killcam**: nhánh đầu `onKey` đọc mã *vật lý* (`e.code`) Space/Enter/KeyF — đã đổi KeyF →
+  **KeyV** (đi theo phím dao mới) để F (giờ là use) không còn kiêm vai trò này; click chuột vẫn bỏ
+  qua như cũ.
+- **`src/09qe-pavetactile.js` (`ADS_UNAIM`)**: tập mã hủy ngắm ở chế độ ngắm-bật/tắt đã thay bằng
+  các mã mới của swap/knife/use (`KeyZ`/`KeyV`/`KeyF`) và **tuyệt đối không chứa `KeyQ`/`KeyE`** —
+  nghiêng trong lúc ngắm là tính năng, không được hủy ADS.
+- **Cảm ứng (`src/09q-tactile.js`)**: 2 nút giữ lean viết `KEYS.KeyQ`/`KEYS.KeyE`; `touchReset`
+  nhả đúng hai cờ mới.
+- **Prompt động**: mọi lời nhắc phím trên HUD (nhặt súng, lên/xuống mecha…) đi qua
+  `actGlyph('use')` → `keyLabel(bindOf('use'))` nên tự hiện F mới, không có chuỗi cứng nào phải
+  sửa; chỉ cập nhật các *comment* nhắc tên phím cũ trong `08-player.js`, `08c-pickups.js`,
+  `08g-mecha-pilote.js` cho khớp code. `mechaPilot` chỉ đọc phím di chuyển (`KEYS.KeyW/A/S/D`,
+  Space) nên không bị ảnh hưởng.
+- **Không đổi**: `Settings.binds` của người chơi — deviation lưu theo *action* nên ai đã tùy biến
+  phím thì giữ nguyên lựa chọn của họ; ai chưa từng tùy biến sẽ tự nhận mặc định mới ở lần mở sau.
+
+### 14.3 Kiểm chứng (headless Chromium, bản build local, SwiftShader)
+
+Script `rebind-test.js` (test-rig), seed `dc_settings` {lang 'vi', sv 8}: **25/25 PASS** — trình
+sửa phím hiện đúng mặc định mới (leanL=Q, leanR=E, swap=Z, use=F, knife=V); `keyCanon` vật lý
+Q→leanL, E→leanR, F→use, V→knife, Z→swap, X không thuộc action nào; `ADS_UNAIM` chứa Z/V/F và
+không chứa Q/E; nút cảm ứng lean ghi/nhả đúng `KEYS.KeyQ`/`KeyE`. Trong trận solo thật: giữ Q →
+`PL.lean` −0,865, giữ E → +0,860; nhấn Z đổi súng (m4→m9) và nhấn lại (sau khi hết hoạt ảnh rút
+súng) đổi về; giữ V > 0,3 s → dao rút ra (`PL.knifeOut`), Digit1 cất dao; bật `Settings.adsToggle`
+rồi nhấn Q/E → ADS **không** bị hủy, nhấn Z → ADS hủy đúng như thiết kế. Hồi quy: R nạp đạn (khi
+băng chưa đầy), C ngồi bật/tắt, Digit1/Digit2 chọn súng — tất cả đúng; không lỗi JS của game.
+Kiểm tra riêng hồ sơ tùy biến: seed `binds: {swap: 'KeyB'}` → `bindOf('swap')` vẫn `KeyB`,
+`keyCanon('KeyB')` = canonical swap, phím vật lý Z thành « dead » (`keyCanon` → `''`), các action
+còn lại nhận mặc định mới. (Ví dụ trong brief gốc là `KeyT` — không dùng được: `KeyT` nằm trong
+`BIND_RESERVED` cho chat nên `bindValid` loại từ đầu, người chơi thật không thể có deviation đó.)
+Lưu ý hành vi có từ trước, không đổi ở đợt này: `ctlSwitch` bỏ qua thao tác đổi súng khi hoạt ảnh
+đổi súng (`A.switching`) chưa xong — bấm quá nhanh trong lúc rút súng thì thao tác mất, ở phím Q cũ
+cũng vậy.
+
+## 15. Cách build lại
 
 ```bash
 python3 build.py   # sinh dist/riposte-frontline.html, đã nhúng cả I18N_EN và I18N_VI

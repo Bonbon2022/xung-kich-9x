@@ -10,11 +10,11 @@
    ========================================================================== */
 const BIND_DEFS = [
   ['fwd', 'KeyW', _t('Avancer')], ['back', 'KeyS', _t('Reculer')], ['left', 'KeyA', _t('Aller à gauche')], ['right', 'KeyD', _t('Aller à droite')],
-  ['leanL', 'KeyZ', _t('Pencher à gauche')], ['leanR', 'KeyX', _t('Pencher à droite')], // pencher la tête (08-player.js) : Z/X, libres et voisins des touches de déplacement ; Q (changer d'arme) et E (ramasser) restent intouchés
+  ['leanL', 'KeyQ', _t('Pencher à gauche')], ['leanR', 'KeyE', _t('Pencher à droite')], // pencher la tête (08-player.js) : Q/E, le standard des FPS tactiques ; l'échange d'arme passe en Z et l'usage en F pour les libérer
   ['jump', 'Space', _t('Sauter')], ['sprint', 'ShiftLeft', _t('Sprinter, retenir son souffle en lunette')],
   ['crouch', 'ControlLeft', _t('S\u0027accroupir (maintenu), glisser en sprintant')], ['crouchT', 'KeyC', _t('S\u0027accroupir (bascule), glisser en sprintant')],
-  ['reload', 'KeyR', _t('Recharger')], ['w1', 'Digit1', _t('Arme principale')], ['w2', 'Digit2', _t('Arme secondaire')], ['swap', 'KeyQ', _t('Changer d\u0027arme')],
-  ['knife', 'KeyF', _t('Couteau (maintenir pour le garder en main)')], ['nade', 'KeyG', _t('Grenade (maintenir pour la garder en main)')], ['use', 'KeyE', _t('Ramasser l\u0027arme au sol')], ['inspect', 'KeyI', _t('Inspecter l\u0027arme')],
+  ['reload', 'KeyR', _t('Recharger')], ['w1', 'Digit1', _t('Arme principale')], ['w2', 'Digit2', _t('Arme secondaire')], ['swap', 'KeyZ', _t('Changer d\u0027arme')],
+  ['knife', 'KeyV', _t('Couteau (maintenir pour le garder en main)')], ['nade', 'KeyG', _t('Grenade (maintenir pour la garder en main)')], ['use', 'KeyF', _t('Ramasser l\u0027arme au sol')], ['inspect', 'KeyI', _t('Inspecter l\u0027arme')],
   ['ks1', 'Digit4', _t('Première série')], ['ks2', 'Digit5', _t('Deuxième série')], ['ks3', 'Digit6', _t('Troisième série')], ['board', 'Tab', _t('Tableau des scores')],
 ];
 const BIND_RESERVED = new Set(['Escape', 'KeyP', 'KeyT', 'Enter', 'NumpadEnter', 'MetaLeft', 'MetaRight', 'ContextMenu', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
