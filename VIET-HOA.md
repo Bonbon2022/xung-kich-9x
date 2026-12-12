@@ -752,7 +752,31 @@ COL gốc + `HASH.clear()` sau mỗi ca, vì `buildHash()` không tự xóa hash
   đúng hình học của map, không phải lỗi nhảy. Vault/mantle kiểu CoD chưa làm; chỉ cân nhắc nếu
   người chơi vẫn phàn nàn sau bản này.
 
-## 16. Cách build lại
+## 16. Mục tin tức 6.0.0 trong game (2026-12-12)
+
+Mục tin tức của fork chèn lên đầu `changelog.json` (bản soạn sẵn
+`~/workspace/your_files/xung-kich-9x/DU-THAO-TIN-TUC-TRONG-GAME.md`, user duyệt phương án
+6.0.0 ngày 12/12/2026) — trước đó đầu file vẫn là 5.6.0 của upstream (2026-10-25) nên toàn bộ
+tính năng fork chưa từng được thông báo trong game. Sáu mục, đủ ba thứ tiếng (`title`/`x` Pháp,
+`title_en`/`x_en`, `title_vi`/`x_vi`): nghiêng đầu Q/E, phím mặc định chuẩn FPS (F/V/Z), nút
+« Chế độ máy yếu », chọn súng solo, sửa cảm giác nhảy (mục 15), nhắc tải lại trang vì giao thức
+mạng đã đổi (NET_PROTO 11, mục 13). Không nhắc `?unlockall=1` (mở khóa tạm thời qua Sân Chơi,
+không phải tính năng công khai). Nội dung giữ nguyên văn bản soạn, chỉ chuẩn hóa dấu câu ở bản
+Pháp/Anh theo `tools/dev/check_texte.py` của repo (hai chấm/chấm phẩy giới thiệu giải thích →
+chấm câu, « » → ngoặc kép thẳng; bản Việt không bị checker này chạm tới nên giữ nguyên).
+
+Cơ chế hiển thị (đã xác nhận trong `src/09f-news.js`, dữ liệu nhúng từ `changelog.json` qua
+build.py): `GAME_VERSION` lấy từ mục đầu tiên của changelog, `dist/version.json` cũng vậy — không
+có số version nào khác phải đồng bộ tay. Bản X.0.0 là bản duy nhất có `title` và kích hoạt cửa sổ
+« Quoi de neuf » toàn màn hình hiện **một lần** cho người chơi cũ: `newsMajor()` tìm mục X.0.0 mới
+hơn `cod_seen_version` trong localStorage; đóng cửa sổ (nút OK, « xem thêm » hoặc Échap) ghi
+`cod_seen_version = 6.0.0` nên không hiện lại. Người chơi mới (chưa có `dc_settings`) được
+`newsInit()` ghi sẵn version hiện tại nên không bị cửa sổ làm phiền; người chơi cũ chỉ còn chấm
+« Mới » ở menu tới khi mở mục Tin tức (hiển thị 10 bản gần nhất, không tiêu đề trừ bản lớn). Ngôn
+ngữ theo `LANG` hiện tại, tiếng Việt thiếu thì lùi về Anh rồi Pháp (`newsTitle`/`newsText`).
+Cửa sổ không hiện trên link mời vào salon (`?salon=`) để không chặn đường vào trận.
+
+## 17. Cách build lại
 
 ```bash
 python3 build.py   # sinh dist/riposte-frontline.html, đã nhúng cả I18N_EN và I18N_VI

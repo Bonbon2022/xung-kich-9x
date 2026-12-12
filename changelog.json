@@ -1,5 +1,50 @@
 [
   {
+    "version": "6.0.0",
+    "date": "2026-12-12",
+    "title": "Se pencher, touches standard, saut amélioré et mode PC faible",
+    "title_en": "Leaning, standard keys, better jumping and weak-PC mode",
+    "title_vi": "Nghiêng đầu, phím chuẩn FPS, nhảy mượt hơn và chế độ máy yếu",
+    "changes": [
+      {
+        "t": "new",
+        "x": "Nouveau. Se pencher à gauche et à droite en maintenant Q / E, comme dans les FPS classiques. On peut se pencher accroupi ou en visée. Sprinter annule la posture. Des boutons tactiles apparaissent sur mobile.",
+        "x_en": "New. Lean left and right by holding Q / E, like in classic FPS games. You can lean while crouched or aiming down sights. Sprinting cancels it. Touch buttons appear on mobile.",
+        "x_vi": "Mới: giữ Q / E để nghiêng đầu trái / phải như các game FPS kinh điển. Ngồi hoặc ngắm bắn vẫn nghiêng được; chạy nhanh (sprint) sẽ tự hết nghiêng. Trên điện thoại có nút cảm ứng riêng."
+      },
+      {
+        "t": "improved",
+        "x": "Les touches par défaut suivent maintenant le standard FPS : F pour ramasser une arme et monter/descendre d'un mecha, V pour le couteau, Z pour changer d'arme rapidement. Vos touches personnalisées ne changent pas.",
+        "x_en": "Default keys now follow the FPS standard: F to pick up weapons and enter/exit a mech, V for the knife, Z for quick weapon swap. Your custom key bindings are unchanged.",
+        "x_vi": "Phím mặc định nay theo chuẩn FPS: F nhặt súng và lên/xuống mecha, V rút dao, Z đổi súng nhanh. Ai đã tự tùy biến phím thì giữ nguyên, không bị đổi."
+      },
+      {
+        "t": "new",
+        "x": "Nouveau \"Mode PC faible\" dans Options > Vidéo. Un seul bouton règle le jeu pour les machines modestes (graphismes minimaux, mode éco, 30 images/s). Le jeu détecte aussi mieux les cartes graphiques intégrées Intel.",
+        "x_en": "New \"Weak-PC mode\" in Options > Video. One button tunes the game for modest machines (minimal graphics, eco mode, 30 FPS). The game also detects Intel integrated graphics better.",
+        "x_vi": "Thêm nút «Chế độ máy yếu» trong Tùy chọn > Video: một chạm là game tự chỉnh cho máy cấu hình thấp (đồ họa tối thiểu, chế độ tiết kiệm, 30 FPS). Game cũng nhận diện card đồ họa tích hợp Intel tốt hơn."
+      },
+      {
+        "t": "new",
+        "x": "En solo, choisissez librement votre arme principale dans les réglages, toutes débloquées, au lieu d'être limité à celle de votre classe.",
+        "x_en": "In solo mode, freely pick your primary weapon in the settings, all of them unlocked, instead of being limited to your class weapon.",
+        "x_vi": "Chơi solo nay được tự chọn súng chính trong phần cài đặt, mở khóa toàn bộ, không còn bị trói theo súng của lớp nhân vật."
+      },
+      {
+        "t": "improved",
+        "x": "Le saut répond mieux. Appuyer sur Espace un instant avant de toucher le sol est maintenant pris en compte, on peut encore sauter juste après avoir quitté un rebord, et la hauteur de saut augmente légèrement. Franchir les murets bas devient plus facile.",
+        "x_en": "Jumping feels better. Pressing Space a moment before landing is now registered, you can still jump just after leaving a ledge, and jump height is slightly higher. Clearing low walls is easier.",
+        "x_vi": "Nhảy mượt hơn: bấm Space sớm một nhịp trước khi chạm đất vẫn được ghi nhận, vừa chạy khỏi mép gờ vẫn nhảy được, lực nhảy tăng nhẹ. Qua tường thấp dễ hơn hẳn."
+      },
+      {
+        "t": "improved",
+        "x": "Rechargez la page si un salon refuse votre connexion. Le protocole réseau a changé avec l'arrivée de la posture penchée, les anciens onglets ne peuvent plus rejoindre les nouvelles parties.",
+        "x_en": "Reload the page if a room refuses your connection. The network protocol changed when leaning arrived, so old tabs can no longer join new matches.",
+        "x_vi": "Nếu vào phòng bị từ chối, hãy tải lại trang: giao thức mạng đã đổi từ khi có nghiêng đầu, tab cũ không vào được trận mới nữa."
+      }
+    ]
+  },
+  {
     "version": "5.6.0",
     "date": "2026-10-25",
     "changes": [
