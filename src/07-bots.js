@@ -107,7 +107,7 @@ function spawnEntity(e) {
   e.spawnAt = MATCH.time;
   e.pos.copy(chooseSpawn(e)); e.vel.set(0, 0, 0); e.vy = 0; spawnNote(e);
   e.yaw = spawnYaw(e, e.pos); e.pitch = 0; e.protT = modeDef().prot;
-  e.alive = true; e.health = 100; e.streak = 0; e.comboN = 0; e.crouch = false; e.crouchAmt = 0; e.slideT = 0; e.slideCd = 0; e.slideBuf = 0; e.slideAmt = 0; e.dmgBy.clear(); e.voidDead = false;
+  e.alive = true; e.health = 100; e.streak = 0; e.comboN = 0; e.crouch = false; e.crouchAmt = 0; e.slideT = 0; e.slideCd = 0; e.slideBuf = 0; e.slideAmt = 0; e.jumpBuf = 0; e.coyoteT = 0; e.dmgBy.clear(); e.voidDead = false;
   if (!e.isPlayer) {
     e.arms = makeArms([e.weapon.id], 60); e.input = makeInput(); e.onGround = true; e.vy = 0; e.eyeH = 1.62; e.sprinting = false; e.lastShots = 0; e.burstLeft = 0;
     e.target = null; e.visible = false; e.lastSeenT = -99; e.path = null; e.goal = null; e.nades = NADE_COUNT; e.nadeType = botNadeType(); e.nadeCd = rand(8, 28); e.nadeOn = Math.random() < 0.8 * botDiff().nade; e.aw.clear(); e.aimT = null; e.lookAtT = 0; e.fear = 0; e.sq = null; e.lastHitT = -9;

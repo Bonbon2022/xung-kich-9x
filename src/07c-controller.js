@@ -21,7 +21,7 @@ function makeArms(ids, reserveMul = 1) {
 function armsW(ent) { return ent.arms.slots[ent.arms.cur]; }
 function initCtl(ent, ids, reserveMul) {
   ent.input = makeInput(); ent.arms = makeArms(ids, reserveMul);
-  ent.onGround = true; ent.vy = 0; ent.eyeH = 1.62; ent.airVy = 0; ent.slideT = 0; ent.slideCd = 0; ent.slideBuf = 0; ent.slideAmt = 0; ent.sprinting = false; ent.jumpHeld = false; ent.busy = false; ent.blockSprint = false; ent.adsActive = false;
+  ent.onGround = true; ent.vy = 0; ent.eyeH = 1.62; ent.airVy = 0; ent.slideT = 0; ent.slideCd = 0; ent.slideBuf = 0; ent.slideAmt = 0; ent.sprinting = false; ent.jumpHeld = false; ent.jumpBuf = 0; ent.coyoteT = 0; ent.busy = false; ent.blockSprint = false; ent.adsActive = false;
 }
 
 /* Glissade : accroupi pendant un sprint. L'élan de la course est conservé (un peu accéléré) puis retombe ; on glisse en ligne
@@ -41,6 +41,14 @@ const KNIFE_MOVE = 1.15;
 const SLIDE = { dur: 0.75, cd: 0.26, cdWall: 0.12, boost: 1.4, floor: 6.8, max: 10.3, min: 3.0, end: 3.1, turn: 2.0, buffer: 0.3 }; // (6,4, 9,7, 2,9 et 0,8 s avant la 5.1)
 /* Changement d'arme (s) : l'arme baissée est remplacée quand il reste SWITCH.swap (0,52 et 0,28 avant la 5.1) */
 const SWITCH = { dur: 0.44, swap: 0.24 };
+/* Saut (réglage du fork, 2026-12-12) : vitesse verticale de départ 6,55 m/s (6,3 avant : crête ~1,0 m à 60 fps et
+   seuil de franchissement ~1,44 m avec le STEP de 0,45 m ; les obstacles bas courants font 1,0–1,2 m, mais la
+   physique par image fait perdre jusqu'à 10 cm de crête aux machines à bas fps, et rien ne retenait un appui
+   un peu trop tôt). Un appui frais est retenu JUMP.buffer secondes : appuyer juste avant de toucher le sol saute
+   à la réception, sans que garder la touche enfoncée resaute tout seul. Quitter un rebord laisse JUMP.coyote
+   secondes de grâce pour sauter encore. Accroupi + saut reste comme avant (on se relève, sans sauter) :
+   l'appui est consommé par le relèvement, buffer compris. */
+const JUMP = { vy: 6.55, buffer: 0.12, coyote: 0.1 };
 
 /* Déplacement : renvoie la vitesse verticale d'atterrissage (0 si pas d'atterrissage) */
 function ctlMove(ent, dt) {
@@ -91,10 +99,14 @@ function ctlMove(ent, dt) {
     ent.slideT -= dt;
     if (ent.slideT <= 0) { ent.slideT = 0; ent.slideCd = SLIDE.cd; }
   } else { ent.vel.x = damp(ent.vel.x, wx * spd, acc, dt); ent.vel.z = damp(ent.vel.z, wz * spd, acc, dt); }
+  if (I.jump && !ent.jumpHeld) ent.jumpBuf = JUMP.buffer; // appui frais : retenu un instant (voir JUMP)
+  else if (ent.jumpBuf > 0) ent.jumpBuf -= dt;
   let jumped = false;
-  if (I.jump && ent.onGround && !ent.jumpHeld) { // on saute même en lançant une grenade ou en changeant d'arme
-    if (sliding) { ent.slideT = 0; ent.slideCd = SLIDE.cd; ent.crouch = false; sliding = false; ent.vy = 6.3; ent.onGround = false; jumped = true; } // saut de glissade : l'élan est gardé
-    else if (ent.crouch) ent.crouch = false; else { ent.vy = 6.3; ent.onGround = false; jumped = true; }
+  if (ent.jumpBuf > 0 && (ent.onGround || ent.coyoteT > 0)) { // on saute même en lançant une grenade ou en changeant d'arme
+    if (sliding) { ent.slideT = 0; ent.slideCd = SLIDE.cd; ent.crouch = false; sliding = false; ent.vy = JUMP.vy; ent.onGround = false; jumped = true; } // saut de glissade : l'élan est gardé
+    else if (ent.crouch) ent.crouch = false; // accroupi : on se relève seulement, sans sauter (comportement d'origine, gardé tel quel)
+    else { ent.vy = JUMP.vy; ent.onGround = false; jumped = true; }
+    ent.jumpBuf = 0; ent.coyoteT = 0; // l'appui est consommé dans tous les cas, relèvement compris
   }
   ent.jumpHeld = !!I.jump;
   const px0 = ent.pos.x, pz0 = ent.pos.z;
@@ -130,6 +142,7 @@ function ctlMove(ent, dt) {
   if (ent.pos.y <= g) { if (!ent.onGround && ent.airVy < -6) landed = ent.airVy; ent.pos.y = g; ent.vy = 0; ent.onGround = true; }
   else if (ent.onGround && ent.vy <= 0 && ent.pos.y - g < STEP + 0.05) { ent.pos.y = g; ent.vy = 0; }
   else ent.onGround = false;
+  if (ent.onGround) ent.coyoteT = JUMP.coyote; else if (ent.coyoteT > 0) ent.coyoteT -= dt; // grâce après un rebord (voir JUMP)
   ent.airVy = ent.vy;
   if (sliding && !ent.onGround) { ent.slideT = 0; ent.slideCd = SLIDE.cd; sliding = false; } // plus de sol : fin de la glissade
   ent.slideAmt = damp(ent.slideAmt || 0, sliding ? 1 : 0, sliding ? 12 : 7, dt);

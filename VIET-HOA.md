@@ -664,7 +664,95 @@ Lưu ý hành vi có từ trước, không đổi ở đợt này: `ctlSwitch` b
 đổi súng (`A.switching`) chưa xong — bấm quá nhanh trong lúc rút súng thì thao tác mất, ở phím Q cũ
 cũng vậy.
 
-## 15. Cách build lại
+## 15. Sửa cảm giác nhảy: đệm phím + coyote + lực nhảy 6,55 (2026-12-12)
+
+Người chơi báo nhảy không qua một số tường thấp. Điều tra đo đạc trước khi sửa cho thấy độ cao
+nhảy không phải thủ phạm chính: đỉnh nhảy ~1,0 m ở 60 fps cộng cơ chế hút lên gờ STEP 0,45 m
+(`src/02-map.js`, áp dụng cả trên không) cho ngưỡng vượt tường ~1,44 m, trong khi vật cản thấp
+chủ lực trên Khamsin nằm ở dải 1,0–1,2 m (thân xe 1,12 m, thùng gỗ, tường lửng) — vốn qua được.
+Ba nguyên nhân thật: **(1)** không có đệm phím nhảy/coyote time — bấm Space sớm một nhịp trước
+khi chạm đất rồi giữ nguyên là không nhảy, giữ Space liên tục cũng không nhảy lại; **(2)** vật lý
+chạy theo từng khung hình không chia nhỏ bước (`dt` kẹp 0,05 ở `09-game.js`) nên máy 30 fps mất
+5 cm, máy 20 fps mất 10 cm đỉnh nhảy so với 60 fps — đúng nhóm máy yếu vừa tối ưu ở mục 9–12;
+**(3)** vật cản « ghép » (thân xe + kính cabin tới 1,9 m, tường thấp có mái hiên dập cú nhảy) và
+cảm giác cào gờ vì chân nhảy thấp hơn đỉnh vật cản. Gói sửa đã duyệt chỉ gồm ba mục dưới đây;
+**không** làm vault, không đổi STEP/trọng lực/cơ chế `dt`.
+
+### 15.1 Thay đổi — `src/07c-controller.js`, `src/07-bots.js`
+
+- Hằng mới `JUMP = { vy: 6.55, buffer: 0.12, coyote: 0.1 }` (cạnh `SLIDE`/`SWITCH`), trạng thái
+  mới `ent.jumpBuf`/`ent.coyoteT` khởi tạo trong `initCtl` và reset trong `spawnEntity`
+  (`07-bots.js`, đường hồi sinh chung của người chơi + bot) để đệm cũ không gây nhảy oan khi
+  hồi sinh.
+- **Đệm phím nhảy 0,12 s:** lần bấm mới (`I.jump && !ent.jumpHeld`) đặt `jumpBuf = 0,12`, các
+  khung sau trừ dần theo `dt`. Nhảy kích hoạt khi `jumpBuf > 0` và đang chạm đất (hoặc trong
+  cửa sổ coyote) — bấm sớm trong vòng 0,12 s trước khi đáp thì chạm đất là nhảy ngay. Giữ Space
+  liên tục **không** tự nhảy lại: không có lần bấm mới thì không có đệm, đúng cơ chế `jumpHeld`
+  cũ. Mọi nhánh đều tiêu thụ đệm (`jumpBuf = 0`), kể cả nhánh đứng dậy khi đang ngồi (xem 15.2).
+- **Coyote time 0,1 s:** cuối mỗi khung, chạm đất thì `coyoteT = 0,1`, trên không thì trừ dần;
+  nhảy được khi `onGround || coyoteT > 0`. Nhảy xong `coyoteT = 0` nên không nhảy đôi được.
+- **Lực nhảy 6,3 → 6,55 m/s** cho cả nhảy thường và nhảy từ slide (cùng hằng `JUMP.vy`).
+- **Rà bot/nav — không sửa hằng số nào:** link nhảy của nav thiết kế cho vật cản ≤ 1,0 m
+  (`NAV_LEAP.up/hop = 1.0`, `03-nav.js`) và đòi khoảng trống đầu ≥ 2,9 m; đỉnh mới 1,075 m +
+  chiều cao lính 1,75 m = 2,83 m vẫn lọt. `botLeapNow` (`07e-humain.js`) chỉ dùng hình học
+  (lead/tốc độ), không hằng vật lý nhảy. Bot giữ `I.jump` tối đa 0,12 s (`jumpT`, `07b-tactics.js`)
+  tương thích đệm: khung đầu nhảy ngay, các khung giữ sau không phải lần bấm mới nên không
+  nhảy đôi khi đáp.
+- **Không tăng `NET_PROTO`:** vị trí vẫn là `pos` do từng máy mô phỏng thực thể của mình (bot do
+  host mô phỏng); mọi máy cùng bản mới nên vật lý nhất quán. Hai bản khác nhau chơi chung phòng
+  vốn đã bị chặn từ đợt lean (proto 11).
+
+### 15.2 Ctrl+Space: cố ý KHÔNG làm, theo chỉ đạo người dùng
+
+Giữ Ctrl (ngồi) + Space hiện chỉ đứng dậy, không nhảy (`updatePlayer` dòng 325 chỉ tắt
+`crouchToggle`; `I.crouch` vẫn true nên `ctlMove` vào nhánh đứng dậy). Gói sửa ban đầu có mục
+này, nhưng **người dùng chỉ đạo bỏ hẳn** (« Tập trung vào ấn space thôi ») nên hành vi ngồi +
+nhảy giữ nguyên tuyệt đối — đây là quyết định có chủ ý, không phải bỏ sót. Điểm kỹ thuật phải
+khóa khi thêm đệm phím: lần bấm Space lúc đang ngồi bị **tiêu thụ** bởi động tác đứng dậy
+(`jumpBuf = 0` trong mọi nhánh), nếu không đệm sẽ biến nó thành cú nhảy ở khung sau hoặc khi
+thả Ctrl trong cửa sổ đệm. Đã kiểm chứng cả ba trình tự (giữ Ctrl rồi Space, Ctrl+Space đồng
+thời, bấm Space rồi thả Ctrl khi Space còn giữ) đều không nhảy như cũ; ngồi-toggle (C) + Space
+vẫn nhảy như cũ (toggle được tắt ở `updatePlayer` trước khi `ctlMove` xét nhảy).
+
+### 15.3 Kiểm chứng (headless Chromium, bản build local, SwiftShader)
+
+`python3 build.py` sạch (chỉ còn cảnh báo placeholder pháp lý có từ trước);
+`check_i18n.py` **0 lỗi, 1.621/1.621** (không thêm khóa i18n). Script `jump-fix-test.js`
+(test-rig) — lái `ctlMove` thật với `dt` cố định, tường mẫu cấy vào COL lúc chạy (khôi phục
+COL gốc + `HASH.clear()` sau mỗi ca, vì `buildHash()` không tự xóa hash):
+
+- **Đỉnh nhảy:** 60 fps 0,992 → **1,075 m**; 30 fps 0,940 → **1,022 m**; 20 fps 0,892 →
+  **0,967 m**; thời gian trên không 0,683 s ở 60 fps.
+- **Ngưỡng vượt tường** (dày 0,3 m, đi bộ nhảy cách mặt tường 1 m): 60 fps qua 1,50 m, không
+  qua 1,55 m (trước: ~1,44 m); 30 fps qua 1,45 m; 20 fps qua 1,40 m — khớp dự báo
+  ~1,53/1,48/1,43 m của điều tra.
+- **Đệm phím:** bấm 0,08 s trước khi đáp rồi giữ → nhảy ngay khi chạm đất; bấm 0,2 s trước →
+  không nhảy; giữ từ đầu cú rơi → không tự nhảy; giữ Space trên mặt đất không nhảy, nhả ra
+  bấm lại thì nhảy.
+- **Coyote:** rời gờ 1 m, bấm sau 0,067 s → nhảy; sau 0,15 s → không.
+- **Ngồi + nhảy giữ nguyên:** ba trình tự Ctrl ở mục 15.2 đều maxY = 0; toggle C + Space nhảy
+  1,08 m. Tái hiện thêm bằng **sự kiện bàn phím thật** (puppeteer `keyboard.down/up` đúng thứ
+  tự, ghi trace từng khung của `ctlMove`): Ctrl giữ → Space không nhảy; C → Space nhảy;
+  Space nhảy; Ctrl+Space đồng thời không nhảy.
+- **Hồi quy:** slide khởi động + nhảy từ slide (đỉnh 1,08 m), slide trọn vẹn trên mặt phẳng,
+  sprint + nhảy (đỉnh 1,08 m, quãng 4,11 m) — không vỡ, không lỗi JS.
+- **Bot:** link nhảy trường hợp xấu nhất theo thiết kế nav — vật cản 1,0 × 1,5 m (hop) bot
+  sprint qua được; gờ 1,0 m (up) bot đáp lên mặt trên. Mô phỏng trận bot 30 s giờ game
+  (1.800 tick `botsTick`): 11 bot đi tổng ~750–1.112 m, bắn 323–342 phát, không bot nào kẹt
+  tường. Các đợt bot đứng yên dài trong harness là bot giữ cover/góc bắn vào người chơi bất tử
+  đứng yên của chính harness (kiểm chứng riêng `jump-botsim-test.js`: đợt đứng yên đều có mục
+  tiêu trong tầm nhìn + có bắn), không phải kẹt địa hình.
+
+### 15.4 Giới hạn còn lại
+
+- FPS thấp vẫn mất đỉnh nhảy (1,075 m ở 60 fps → 0,967 m ở 20 fps): vật lý theo khung hình giữ
+  nguyên theo phạm vi đợt này; muốn triệt để phải chia nhỏ bước vật lý (substep) — việc riêng,
+  chạm mọi thực thể.
+- Vật cản ghép (kính cabin xe, mái hiên trên tường thấp) vẫn không qua được ở các điểm đó —
+  đúng hình học của map, không phải lỗi nhảy. Vault/mantle kiểu CoD chưa làm; chỉ cân nhắc nếu
+  người chơi vẫn phàn nàn sau bản này.
+
+## 16. Cách build lại
 
 ```bash
 python3 build.py   # sinh dist/riposte-frontline.html, đã nhúng cả I18N_EN và I18N_VI
