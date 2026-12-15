@@ -10,9 +10,12 @@
                             compilation des shaders (facultatif) ;
      surfaces, kit(), materials(M)   surfaces procédurales facultatives à générer (kit portuaire, eau), atlas propres à
                             la carte (après les surfaces), matières propres à la carte (après la bibliothèque) ;
-     dom                    [x, z] des trois points de la domination, A (côté Alpha), B (centre), C (côté Bravo), symétriques en z ;
+     dom                    [x, z] des trois points de la domination, A (côté Alpha), B (centre), C (côté Bravo) ; ils peuvent être
+                            asymétriques sur une carte qui déclare spawnsB (Italia) ;
      void                   { kill } : îles flottantes, pas de sol hors des boîtes de collision ; sous kill, on meurt (VOID, 02-map.js) ;
-     spawns, poi, zones     apparitions de l'équipe Alpha (Bravo : miroir en z), points d'intérêt des bots, zones nommées ;
+     spawns, spawnsB, poi, zones
+                            apparitions de l'équipe Alpha, apparitions Bravo explicites si la carte est asymétrique (sinon miroir
+                            en z des apparitions Alpha), points d'intérêt des bots, zones nommées ;
      lane(x), sniper, coverZ, heli, cam, surface(p)   route d'un point, poste du tireur d'élite, limite des couverts,
                             ellipse de l'hélicoptère, rayon de la vue aérienne, matière des pas au sol ;
      atmo                   ambiance (voir ATMO_DEFAULT dans 01-core.js).
@@ -88,7 +91,8 @@ function mapSetup(id) {
   Object.assign(MAP, D.bounds); Object.assign(SPLAT, D.splat); Object.assign(CHUNK_NEAR, D.near || { x: 50, z: 66 }); // tronçons du décor (02a-kit.js) : la zone de jeu d'une grande carte
   VOID.on = !!D.void; VOID.kill = D.void ? D.void.kill : -1e9; // îles flottantes : pas de sol hors des îles (02-map.js)
   reliefBuild(D); // sol en relief et zone ronde (02-relief.js), avant le décor qui s'y pose
-  SPAWNS[0] = D.spawns.map(([x, z]) => [x, z]); SPAWNS[1] = D.spawns.map(([x, z]) => [x, -z]);
+  SPAWNS[0] = D.spawns.map(([x, z]) => [x, z]);
+  SPAWNS[1] = (D.spawnsB || D.spawns).map(([x, z]) => [x, D.spawnsB ? z : -z]);
   POI.length = 0; POI.push(...D.poi);
   ZONES.length = 0; ZONES.push(...D.zones);
   applyAtmosphere(D.atmo);

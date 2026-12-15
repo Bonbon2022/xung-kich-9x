@@ -155,7 +155,7 @@ function pickGoal(b, now) {
   if (recent.length && Math.random() < (ffa ? 0.4 : 0.3)) { const s = pick(recent); return botGuess(b.pos, s.pos, 3, 0.12); }
   // comme un joueur, chaque bot a sa route de prédilection et monte vers les positions à tenir
   const own = b.team === 0 ? 1 : -1, side = ffa ? 0 : -own; // chacun pour soi : pas de moitié de carte à privilégier
-  if (b.weapon.ai.sniper && Math.random() < (dom ? 0.3 : 0.7)) { const g = new V3(D.sniper[0], D.sniper[1], D.sniper[2] * own); g.hold = true; return g; }  // le tireur d'élite tient son poste
+  if (b.weapon.ai.sniper && Math.random() < (dom ? 0.3 : 0.7)) { const g = new V3(D.sniper[0], D.sniper[1], D.sniper[2] * (D.spawnsB ? 1 : own)); g.hold = true; return g; }  // le tireur d'élite tient son poste (carte asymétrique spawnsB : poste unique, pas de miroir)
   const lane = b.weapon.ai.sniper ? 'L' : b.lane, stickLane = Math.random() < 0.88, rush = now - (MATCH.startAt || 0) < 25 || now - (b.spawnAt || -99) < 6;
   let best = null, bw = -1;
   for (const p of POI) {

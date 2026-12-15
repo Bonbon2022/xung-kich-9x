@@ -146,7 +146,8 @@ function ozDown(e) {
   if (best) {
     // la jumelle : le point de domination d'en face (A et C), ou la zone de largage qui est au reflet de celle-ci
     let twin = null;
-    if (OZ.mirror && Math.abs(best.p[1]) > 1.5) {
+    const asymmetric = !!(MAP_DEFS[OZ.id] && MAP_DEFS[OZ.id].spawnsB); // Italia : ses points ne sont pas des reflets
+    if (OZ.mirror && !asymmetric && Math.abs(best.p[1]) > 1.5) {
       if (best.k === 'd') { const j = 2 - best.i; if (j !== best.i) twin = { k: 'd', i: j, p: OZ.maps[OZ.id].dom[j] }; }
       else for (const it of ozItems()) if (it.k === 'm' && it.i !== best.i && hyp(it.p[0] - best.p[0], it.p[1] + best.p[1]) < 3) twin = it;
     }

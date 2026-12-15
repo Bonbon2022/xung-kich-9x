@@ -59,4 +59,4 @@ function i18nDom(root) {
 }
 document.documentElement.lang = LANG;
 i18nDom(document.body);
-document.title = LANG === 'fr' ? 'Xung Kích 9X, FPS gratuit dans le navigateur' : _t('Xung Kích 9X, FPS gratuit dans le navigateur'); // titre de l'onglet (dans <head>, hors de body) ; le titre statique de shell.html est en vietnamien pour le référencement, la clé de traduction reste la phrase française
+document.title = LANG === 'fr' ? 'Xung Kích 9X, FPS gratuit dans le navigateur' : _t('Xung Kích 9X, FPS miễn phí ngay trong trình duyệt'); // titre de l'onglet (dans <head>, hors de body) ; le titre statique de shell.html est en vietnamien pour le référencement, il sert aussi de clé de traduction

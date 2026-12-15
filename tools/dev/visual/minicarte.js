@@ -17,7 +17,7 @@ const ok = (c, msg, extra) => { console.log((c ? 'ok    ' : 'ÉCHEC ') + msg + (
 const OUT = path.join(HERE, 'minicartes');
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const maps = (process.env.CARTES || 'sable,givre,embruns,floreal,meltem,tephra,stratus,simoun,lotissement').split(',');
+  const maps = (process.env.CARTES || 'sable,givre,embruns,floreal,meltem,tephra,stratus,simoun,lotissement,italia').split(',');
   for (const id of maps) {
     console.log(id);
     const { browser, page, logs } = await openGame({ page: process.argv[2], ...(process.env.TEL ? { mobile: true } : { w: 1280, h: 720 }), settings: { quality: 'low', map: id, mode: id === 'givre' ? 'dom' : 'tdm' }, noHdri: true });

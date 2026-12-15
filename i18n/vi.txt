@@ -22,6 +22,8 @@ Mer de dunes ⇒ Biển cồn cát
 Une oasis au milieu des dunes. Au-delà, il n'y a que du sable et ceux qui sont partis vérifier. ⇒ Một ốc đảo giữa biển cát. Xa hơn nữa, chỉ còn cát và những kẻ đã liều đi kiểm chứng điều đó.
 Lotissement pavillonnaire ⇒ Khu dân cư ngoại ô
 Un lotissement où toutes les maisons se ressemblent. Le syndic décline toute responsabilité. ⇒ Một khu dân cư mà nhà nào cũng giống hệt nhà nào. Ban quản lý không chịu bất kỳ trách nhiệm nào.
+Marché et ruelles pavées ⇒ Chợ và những con ngõ lát đá
+Un marché ensoleillé, une rue en terrasses et une maison à deux étages au bout des ruelles. ⇒ Một khu chợ đầy nắng, một con phố phân tầng và một căn nhà hai tầng ở cuối những con ngõ.
 
 # 06c-models.js
 Drone en vol ⇒ Drone đang bay
@@ -770,7 +772,7 @@ Progression des armes ⇒ Tiến trình vũ khí
 Arme en 3D, flèches pour la faire tourner ⇒ Vũ khí 3D, dùng phím mũi tên để xoay
 ajouter un accessoire ⇒ thêm phụ kiện
 # shell.html
-Xung Kích 9X, FPS gratuit dans le navigateur ⇒ Xung Kích 9X, FPS miễn phí ngay trong trình duyệt
+Xung Kích 9X, FPS miễn phí ngay trong trình duyệt ⇒ Xung Kích 9X, FPS miễn phí ngay trong trình duyệt
 Vue du jeu ⇒ Màn hình game
 Chargement de three.js ⇒ Đang tải three.js
 Menu principal ⇒ Menu chính
@@ -928,6 +930,16 @@ Dortoirs ⇒ Ký túc xá
 Groupes électrogènes ⇒ Máy phát điện
 Station de pompage ⇒ Trạm bơm
 Têtes de puits ⇒ Đầu giếng
+Marché ⇒ Chợ
+Appartement ⇒ Căn hộ
+Balcon du marché ⇒ Ban công chợ
+Passage de la cave ⇒ Lối qua hầm rượu
+Rue en terrasses ⇒ Phố phân tầng
+Ruelle ouest ⇒ Ngõ phía tây
+Ruelle est ⇒ Ngõ phía đông
+Carrefour ⇒ Ngã ba
+Maison des otages ⇒ Nhà con tin
+Cour des otages ⇒ Sân nhà con tin
 Laboratoires ⇒ Phòng thí nghiệm
 Carothèque ⇒ Kho mẫu lõi
 Conduites ⇒ Đường ống

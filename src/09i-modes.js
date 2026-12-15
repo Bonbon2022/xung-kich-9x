@@ -176,7 +176,7 @@ function ffaSlots() {
 function spawnOpening(e) {
   const S = openSlots(e), k = openRank(e);
   if (k < 0 || k >= S.length) return null;
-  const [x, z] = S[k], id = navNode(x, gy0(x, z), z), p = id >= 0 ? new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]) : new V3(x, gy0(x, z), z);
+  const [x, z] = S[k], gy = groundHeight(x, z, 8, 0.05), id = navNode(x, gy, z), p = id >= 0 ? new V3(NAV.nx[id], NAV.ny[id], NAV.nz[id]) : new V3(x, gy, z); // gy : une base peut être en terrasse (marché d'Italia à 1,2 m), pas seulement sur le relief
   for (const o of entities) if (o !== e && o.alive && Math.abs(o.pos.y - p.y) < 1.2 && hyp(o.pos.x - p.x, o.pos.z - p.z) < 1.2) return null;
   return p;
 }
@@ -283,8 +283,8 @@ function chooseSpawn(e) {
    chacun choisit chez soi) ne tombent pas l'un dans l'autre ; le reste d'un chevauchement se défait en marchant (spawnPush, 07c-controller.js). */
 const SPAWN_JIT = 1.7;
 function spawnSpot(e, x, z, C) {
-  const id0 = navNode(x, gy0(x, z), z);
-  if (id0 < 0) return new V3(x, gy0(x, z), z);
+  const gy = groundHeight(x, z, 8, 0.05), id0 = navNode(x, gy, z); // terrasse éventuelle, comme spawnOpening
+  if (id0 < 0) return new V3(x, gy, z);
   const y0 = NAV.ny[id0], free = (id) => {
     for (const o of entities) if (o !== e && o.alive && Math.abs(o.pos.y - NAV.ny[id]) < 1.2 && hyp(o.pos.x - NAV.nx[id], o.pos.z - NAV.nz[id]) < 0.9) return false;
     return true;
@@ -325,8 +325,8 @@ function spawnFace(p, yaw) {
 
 /* ==========================================================================
    DOMINATION
-   Trois points (MAP_DEFS.<id>.dom : [x, z] de A, B, C, symétriques en z comme les bases) : A près de la base d'Alpha, C près de
-   celle de Bravo, B au centre. v va de -1 (Bravo) à +1 (Alpha) : un camp seul dans la zone la fait avancer (plus vite à
+   Trois points (MAP_DEFS.<id>.dom : [x, z] de A, B, C, symétriques en z comme les bases sauf carte asymétrique à spawnsB) :
+   A près de la base d'Alpha, C près de celle de Bravo, B au centre. v va de -1 (Bravo) à +1 (Alpha) : un camp seul dans la zone la fait avancer (plus vite à
    plusieurs), les deux camps présents la bloquent. Le point change de main en passant par le neutre : il faut d'abord
    le neutraliser. Sans personne dessus, un point tenu se raffermit et un point à moitié pris retombe au neutre.
    ========================================================================== */

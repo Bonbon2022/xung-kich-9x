@@ -1,5 +1,26 @@
 [
   {
+    "version": "6.1.0",
+    "date": "2026-12-15",
+    "title": "Nouvelle carte Italia et titre de page en vietnamien",
+    "title_en": "New Italia map and Vietnamese page title",
+    "title_vi": "Map mới Italia và tiêu đề trang tiếng Việt",
+    "changes": [
+      {
+        "t": "new",
+        "x": "Nouvelle carte, Italia. Un bourg italien de ruelles pavées, avec son marché, son appartement et son balcon, la maison des otages sur les hauteurs et une cave à vin qui relie les deux côtés de la carte. Les deux équipes ne partent plus du même point en miroir, la défense tient les hauteurs et l'attaque monte depuis le bas du bourg.",
+        "x_en": "New map, Italia. An Italian town of cobbled alleys, with its market, its apartment and balcony, the hostage house on the high ground and a wine cellar linking both sides of the map. The two teams no longer spawn mirrored, the defence holds the heights and the attack climbs from the low end of town.",
+        "x_vi": "Map mới Italia: thị trấn Ý với phố đá cuội, khu chợ, căn hộ có ban công, nhà con tin trên cao và hầm rượu nối hai phía của map. Hai đội không còn xuất phát đối xứng gương, đội phòng thủ giữ phía cao còn đội tấn công đánh lên từ đầu thấp của thị trấn."
+      },
+      {
+        "t": "improved",
+        "x": "Le titre de la page est maintenant en vietnamien dans les résultats de recherche et les liens partagés. Dans le jeu, l'onglet du navigateur suit toujours la langue choisie.",
+        "x_en": "The page title is now in Vietnamese in search results and shared links. In game, the browser tab still follows your chosen language.",
+        "x_vi": "Tiêu đề trang nay hiển thị tiếng Việt trên kết quả tìm kiếm và link chia sẻ. Trong game, tab trình duyệt vẫn đổi theo ngôn ngữ bạn chọn."
+      }
+    ]
+  },
+  {
     "version": "6.0.0",
     "date": "2026-12-12",
     "title": "Se pencher, touches standard, saut amélioré et mode PC faible",

@@ -2,7 +2,7 @@
 
 Produite à partir du code par `python3 tools/dev/assets.py`, que `build.py` lance à chaque construction : ne pas la modifier à la main. Tout le jeu est construit par le code (README, « Direction artistique : tout en code ») ; seules les textures photo, les ciels et les HDRI viennent de fichiers, tous en CC0. La description d'un asset est le commentaire écrit au-dessus de sa définition : pour la changer, changer le commentaire.
 
-221 prefabs, 39 props physiques, 47 surfaces photo, 62 surfaces procédurales, 14 atlas dessinés au chargement, 8 ciels photographiés, 3 HDRI, 18 armes, 18 accessoires.
+221 prefabs, 39 props physiques, 47 surfaces photo, 62 surfaces procédurales, 16 atlas dessinés au chargement, 8 ciels photographiés, 3 HDRI, 18 armes, 18 accessoires.
 
 ## Cartes
 
@@ -17,6 +17,7 @@ Produite à partir du code par `python3 tools/dev/assets.py`, que `build.py` lan
 | Stratus | `src/02yj-stratus.js` | wood, stone, strata, lawn, dirt, flagstone, humus, canvas, burlap, timber, bark | qwantani_dawn |
 | Simoun | `src/02yl-simoun.js` | stone, wood, sand, dirt, pise, adobe, galets, vase, strata, reg, canvas, laine, steel, burlap, timber, palmbark | quarry_01 |
 | French Dream | `src/02yn-french-dream.js` | plaster, slate, rooftiles, asphalt, concrete, pavers, lawn, pathgravel, wood, paintwood, rollshutter, steel, timber, bark, dirt, sand, canvas, cardboard | kloofendal_48d |
+| Italia | `src/02yo-italia.js` | plaster, plaster2, stone, drystone, brick, cobble, pavers, asphalt, rooftiles, wood, shutter, ashlar, concrete, crate, canvas, linge, cardboard, rollshutter, steel, paintwood, burlap, timber, rug | kloofendal_48d |
 
 ## Prefabs du décor
 
@@ -30,11 +31,11 @@ Construits une fois en coordonnées locales (posés sur y = 0, face principale v
 | --- | --- | --- | --- |
 | `crate` | s = 1.1 | Caisse en planches : panneaux, tasseaux sur les arêtes, écharpes en diagonale | 02k-dynprops, 02yi-stratus-kit, 02yj-stratus (Stratus) |
 | `pallet` |  | Palette en bois (1,2 x 0,8) | 02l-port, 02s-sable (Khamsin), 02t-givre (Val-Blanc), 02u-embruns (Kervénec) |
-| `barrel` |  | Fût métallique de 200 L : cerclages de roulement, bondes | 02k-dynprops |
+| `barrel` |  | Fût métallique de 200 L : cerclages de roulement, bondes | 02k-dynprops, 02yo-italia (Italia) |
 | `jerrycan` |  | Jerrican (20 L, modèle militaire d'après photos) : caisse à bords arrondis, X emboutis sur les flancs, cordon de soudure tout autour, trois poignées en travers du dessus, bec et bouchon à levier sur... | 02k-dynprops |
 | `gasBottle` |  | Bouteille de gaz butane (bleue ou orange) | 02k-dynprops |
 | `cardboard` | w = 0.5, h = 0.4, d = 0.4 | Carton de déménagement | 02k-dynprops |
-| `trashBag` |  | Sac-poubelle | 02k-dynprops |
+| `trashBag` |  | Sac-poubelle | 02k-dynprops, 02yo-italia (Italia) |
 | `blocks` |  | Parpaings empilés | 02s-sable (Khamsin), 02yn-french-dream (French Dream) |
 | `reel` |  | Touret de câble : deux flasques de planches serrées par des tiges filetées, moyeu percé, câble enroulé en spires, bout libre | 02s-sable (Khamsin), 02yh-tephra (Tephra) |
 
@@ -62,7 +63,7 @@ Construits une fois en coordonnées locales (posés sur y = 0, face principale v
 | `drain` |  |  | 02s-sable (Khamsin), 02yn-french-dream (French Dream) |
 | `pebbles` | seed = 1 | Gravillons et petits débris épars (menus détails) | 02s-sable (Khamsin) |
 | `bollard` |  | Borne anti-stationnement | 02u-embruns (Kervénec) |
-| `dumpster` |  | Benne à ordures à chargement frontal (d'après photos) : cuve à face avant inclinée et dos droit, rebord, nervures verticales, fourreaux de levage sur les bouts, deux couvercles de plastique noir... | 02s-sable (Khamsin), 02u-embruns (Kervénec) |
+| `dumpster` |  | Benne à ordures à chargement frontal (d'après photos) : cuve à face avant inclinée et dos droit, rebord, nervures verticales, fourreaux de levage sur les bouts, deux couvercles de plastique noir... | 02s-sable (Khamsin), 02u-embruns (Kervénec), 02yo-italia (Italia) |
 | `tire` |  | Pile de pneus | 02k-dynprops |
 | `pole` |  | Poteau électrique en bois avec traverse et isolateurs | 02t-givre (Val-Blanc) |
 
@@ -99,18 +100,18 @@ Construits une fois en coordonnées locales (posés sur y = 0, face principale v
 | Prefab | Paramètres | Description | Posé dans |
 | --- | --- | --- | --- |
 | `table` |  | Table en bois (2 x 1 m, d'après photos de tables de ferme) : plateau de quatre planches à joints, ceinture sous le plateau, pieds fuselés, entretoise ; ses chaises sont des props physiques posées... | 02k-dynprops |
-| `rugFloor` |  | Tapis posé au sol (2,4 x 1,6 m) | 02s-sable (Khamsin), 02t-givre (Val-Blanc) |
-| `fountain` |  | Fontaine octogonale : bassin, margelle moulurée, eau, colonne et vasque | 02s-sable (Khamsin) |
+| `rugFloor` |  | Tapis posé au sol (2,4 x 1,6 m) | 02s-sable (Khamsin), 02t-givre (Val-Blanc), 02yo-italia (Italia) |
+| `fountain` |  | Fontaine octogonale : bassin, margelle moulurée, eau, colonne et vasque | 02s-sable (Khamsin), 02yo-italia (Italia) |
 | `forklift` |  | Chariot élévateur jaune (frontal à contrepoids, classe 1,5 t, d'après des photos de chariots thermiques) : caisse au profil découpé sur les roues, contrepoids arrondi, capot et siège, colonne de... | 02s-sable (Khamsin), 02u-embruns (Kervénec) |
 | `tent` |  | Tente militaire (7 x 4,4 m) : parois de toile, toit à deux pans, mâts, haubans, porte roulée. | 02s-sable (Khamsin), 02t-givre (Val-Blanc), 02yl-simoun (Simoun) |
 | `gateLeaf` |  | Vantail de portail : planches cloutées, pentures en fer (ouvert, plaqué contre le mur ; épaisseur en x) | 02s-sable (Khamsin) |
 | `iBeam` | h | Poutre en I (poteau), hauteur h | 02s-sable (Khamsin) |
 | `truss` | L | Ferme de toiture en treillis (le long de z, longueur L), en acier | 02s-sable (Khamsin) |
 | `column` | h | Colonne du souk : base moulurée, fût, chapiteau, sur hauteur h (teintable) | 02s-sable (Khamsin) |
-| `counter` |  | Comptoir de marchand (1,6 x 2,4 m) : caisson en planches verticales dans un cadre (montants d'angle, traverse haute), socle en retrait, plateau débordant, marchandises | 02s-sable (Khamsin) |
+| `counter` |  | Comptoir de marchand (1,6 x 2,4 m) : caisson en planches verticales dans un cadre (montants d'angle, traverse haute), socle en retrait, plateau débordant, marchandises | 02s-sable (Khamsin), 02yo-italia (Italia) |
 | `lantern` |  | Lanterne marocaine en laiton suspendue par une chaîne (d'après photos) : maillons, dôme en bulbe et sa flèche, corps à six pans vitrés entre des montants, coupelle et goutte en bas ; flamme cuite... | 02s-sable (Khamsin), 02t-givre (Val-Blanc) |
-| `hangLamp` | cool, len = 0.8 | Suspension sous un plafond (posée au plafond, pend de len m) : câble, abat-jour émaillé, ampoule ; sa lumière est cuite dans le volume d'éclairage. | 02s-sable (Khamsin) |
-| `stall` | color | Étal de marché (2,4 x 1,2 m) : table, montants, toile tendue (simulée : Maker.toile, tenue aux bords avant et arrière et sur les montants, son lambrequin bat au vent), marchandises. | 02s-sable (Khamsin) |
+| `hangLamp` | cool, len = 0.8 | Suspension sous un plafond (posée au plafond, pend de len m) : câble, abat-jour émaillé, ampoule ; sa lumière est cuite dans le volume d'éclairage. | 02s-sable (Khamsin), 02yo-italia (Italia) |
+| `stall` | color | Étal de marché (2,4 x 1,2 m) : table, montants, toile tendue (simulée : Maker.toile, tenue aux bords avant et arrière et sur les montants, son lambrequin bat au vent), marchandises. | 02s-sable (Khamsin), 02yo-italia (Italia) |
 
 ### `src/02g-vehicles.js`
 
@@ -221,7 +222,7 @@ Construits une fois en coordonnées locales (posés sur y = 0, face principale v
 | --- | --- | --- | --- |
 | `fruitBall` |  | Fruit : sphère de 6 cm de rayon (la teinte donne l'orange, la pomme, le citron) | 02k-dynprops |
 | `fruitBox` |  | Lattes et plancher d'un cageot de fruits (60 x 40 x 19 cm) : un corps physique, qui emporte ses fruits quand il part | 02k-dynprops |
-| `fruitCrate` |  | Cageot de fruits : le cageot lui-même (corps `fruitBox`), les parois qui retiennent les fruits (collision réservée aux props, étiquette 'crate') et 15 fruits dynamiques à la teinte de l'estampille. | 02f-props |
+| `fruitCrate` |  | Cageot de fruits : le cageot lui-même (corps `fruitBox`), les parois qui retiennent les fruits (collision réservée aux props, étiquette 'crate') et 15 fruits dynamiques à la teinte de l'estampille. | 02f-props, 02yo-italia (Italia) |
 | `potShard` |  | Tesson de terre cuite : éclat d'un pot ou d'une jarre qui se brise (propKid, 04b-physprops.js). | 02k-dynprops |
 | `bottle` | h = 0.26 | Bouteille de verre (corps et goulot), teinte de l'estampille | 02k-dynprops |
 
@@ -367,8 +368,8 @@ Construits une fois en coordonnées locales (posés sur y = 0, face principale v
 
 | Prefab | Paramètres | Description | Posé dans |
 | --- | --- | --- | --- |
-| `cyOlive` | h = 4.4, seed = 1 | Olivier : tronc noueux qui se divise en trois charpentières, couronne argentée en trois masses | 02yf-meltem (Meltem) |
-| `cyCypress` | h = 8, seed = 1 | Cyprès : flamme sombre et serrée | 02yf-meltem (Meltem) |
+| `cyOlive` | h = 4.4, seed = 1 | Olivier : tronc noueux qui se divise en trois charpentières, couronne argentée en trois masses | 02yf-meltem (Meltem), 02yo-italia (Italia) |
+| `cyCypress` | h = 8, seed = 1 | Cyprès : flamme sombre et serrée | 02yf-meltem (Meltem), 02yo-italia (Italia) |
 | `cyTamarisk` | h = 3.8, seed = 1 | Tamaris : tronc clair et tordu, longs plumeaux bleu-vert retombants | 02yf-meltem (Meltem) |
 | `cyFig` | h = 4.4, seed = 1 | Figuier : tronc court, large dôme de grandes feuilles lobées | 02yf-meltem (Meltem) |
 | `cyPlane` | h = 10.5, seed = 1 | Platane de la place : tronc clair et massif, vaste couronne ; son ombre est cuite dans l'éclairage | 02yf-meltem (Meltem) |
@@ -388,7 +389,7 @@ Construits une fois en coordonnées locales (posés sur y = 0, face principale v
 
 | Prefab | Paramètres | Description | Posé dans |
 | --- | --- | --- | --- |
-| `cyPot` | kind = 0 | Pot en terre cuite fleuri : kind 0 géranium, 1 romarin, 2 agave nain, 3 jasmin | 02ye-cyclades-deco |
+| `cyPot` | kind = 0 | Pot en terre cuite fleuri : kind 0 géranium, 1 romarin, 2 agave nain, 3 jasmin | 02ye-cyclades-deco, 02yo-italia (Italia) |
 | `cyUmbrella` | c = [0.95, 0.95, 0.92] | Parasol de taverne : mât, toile blanche et bleue ; sans collision (la toile est au-dessus des têtes). | 02yf-meltem (Meltem) |
 
 **Barques et bord de mer**
@@ -554,51 +555,51 @@ Photos CC0 ramenées à une plage commune (`tools/build_assets.py`), un fichier 
 | --- | --- | --- | --- | --- |
 | `adobe` | clay_block_wall | Poly Haven | CC0 1.0 | Simoun |
 | `ash` | gravel_stones | Poly Haven | CC0 1.0 | Tephra |
-| `ashlar` | seaworn_sandstone_brick | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Hortus |
-| `asphalt` | Asphalt021 | ambientCG | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Tephra, French Dream |
+| `ashlar` | seaworn_sandstone_brick | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Hortus, Italia |
+| `asphalt` | Asphalt021 | ambientCG | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Tephra, French Dream, Italia |
 | `bark` | bark_willow_02 | Poly Haven | CC0 1.0 | Hortus, Stratus, French Dream |
 | `barkw` | pine_bark | Poly Haven | CC0 1.0 | Val-Blanc |
 | `boards` | wooden_planks | Poly Haven | CC0 1.0 | Val-Blanc, Kervénec |
-| `brick` | Bricks066 | ambientCG | CC0 1.0 | Khamsin, Kervénec |
-| `burlap` | hessian_230 | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Meltem, Stratus, Simoun |
-| `canvas` | Fabric066 | ambientCG | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Meltem, Stratus, Simoun, French Dream |
-| `cardboard` | Cardboard004 | ambientCG | CC0 1.0 | Khamsin, French Dream |
-| `cobble` | cobblestone_floor_001 | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Meltem |
-| `concrete` | concrete_wall_009 | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Hortus, French Dream |
-| `crate` | brown_planks_09 | Poly Haven | CC0 1.0 | Khamsin, Kervénec |
+| `brick` | Bricks066 | ambientCG | CC0 1.0 | Khamsin, Kervénec, Italia |
+| `burlap` | hessian_230 | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Meltem, Stratus, Simoun, Italia |
+| `canvas` | Fabric066 | ambientCG | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Meltem, Stratus, Simoun, French Dream, Italia |
+| `cardboard` | Cardboard004 | ambientCG | CC0 1.0 | Khamsin, French Dream, Italia |
+| `cobble` | cobblestone_floor_001 | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Meltem, Italia |
+| `concrete` | concrete_wall_009 | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Hortus, French Dream, Italia |
+| `crate` | brown_planks_09 | Poly Haven | CC0 1.0 | Khamsin, Kervénec, Italia |
 | `dirt` | forest_ground_04 | Poly Haven | CC0 1.0 | Stratus, Simoun, French Dream |
-| `drystone` | stone_wall | Poly Haven | CC0 1.0 | Meltem |
+| `drystone` | stone_wall | Poly Haven | CC0 1.0 | Meltem, Italia |
 | `flagstone` | stone_pathway | Poly Haven | CC0 1.0 | Hortus, Stratus |
 | `galets` | dry_river_pebbles | Poly Haven | CC0 1.0 | Simoun |
 | `humus` | forest_leaves_02 | Poly Haven | CC0 1.0 | Hortus, Stratus |
 | `laine` | Fabric031 | ambientCG | CC0 1.0 | Simoun |
 | `lawn` | aerial_grass_rock | Poly Haven | CC0 1.0 | Hortus, Stratus, French Dream |
-| `linge` | rough_linen | Poly Haven | CC0 1.0 | Khamsin, Kervénec, Meltem |
+| `linge` | rough_linen | Poly Haven | CC0 1.0 | Khamsin, Kervénec, Meltem, Italia |
 | `mecha` | green_metal_rust | Poly Haven | CC0 1.0 |  |
 | `mechadark` | blue_metal_plate | Poly Haven | CC0 1.0 |  |
-| `paintwood` | distressed_painted_planks | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Meltem, French Dream |
+| `paintwood` | distressed_painted_planks | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Meltem, French Dream, Italia |
 | `palmbark` | palm_tree_bark | Poly Haven | CC0 1.0 | Khamsin, Simoun |
 | `pathgravel` | gravel_floor_02 | Poly Haven | CC0 1.0 | Hortus, French Dream |
-| `pavers` | Concrete012 | ambientCG | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Meltem, Tephra, French Dream |
+| `pavers` | Concrete012 | ambientCG | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Meltem, Tephra, French Dream, Italia |
 | `pise` | excavated_soil_wall | Poly Haven | CC0 1.0 | Simoun |
-| `plaster` | white_plaster_rough_01 | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Hortus, Meltem, French Dream |
-| `plaster2` | clay_plaster | Poly Haven | CC0 1.0 | Khamsin, Kervénec |
+| `plaster` | white_plaster_rough_01 | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Hortus, Meltem, French Dream, Italia |
+| `plaster2` | clay_plaster | Poly Haven | CC0 1.0 | Khamsin, Kervénec, Italia |
 | `reg` | sandy_gravel_02 | Poly Haven | CC0 1.0 | Simoun |
 | `rock` | rock_face | Poly Haven | CC0 1.0 | Val-Blanc, Kervénec |
-| `rollshutter` | rusty_metal_shutter | Poly Haven | CC0 1.0 | Khamsin, Kervénec, French Dream |
-| `rooftiles` | clay_roof_tiles_03 | Poly Haven | CC0 1.0 | Khamsin, Kervénec, French Dream |
+| `rollshutter` | rusty_metal_shutter | Poly Haven | CC0 1.0 | Khamsin, Kervénec, French Dream, Italia |
+| `rooftiles` | clay_roof_tiles_03 | Poly Haven | CC0 1.0 | Khamsin, Kervénec, French Dream, Italia |
 | `rust` | rust_coarse_01 | Poly Haven | CC0 1.0 | Val-Blanc, Kervénec |
 | `sand` | dense_sand | Poly Haven | CC0 1.0 | Meltem, Simoun, French Dream |
-| `shutter` | wood_shutter | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Hortus, Meltem |
+| `shutter` | wood_shutter | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Hortus, Meltem, Italia |
 | `slate` | roof_slates_03 | Poly Haven | CC0 1.0 | Val-Blanc, Kervénec, Hortus, French Dream |
 | `snow` | snow_02 | Poly Haven | CC0 1.0 | Val-Blanc |
 | `snowpack` | snow_01 | Poly Haven | CC0 1.0 | Val-Blanc |
-| `steel` | Metal062C | ambientCG | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Hortus, Meltem, Tephra, Simoun, French Dream |
-| `stone` | rustic_stone_wall_02 | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Hortus, Meltem, Stratus, Simoun |
+| `steel` | Metal062C | ambientCG | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Hortus, Meltem, Tephra, Simoun, French Dream, Italia |
+| `stone` | rustic_stone_wall_02 | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Hortus, Meltem, Stratus, Simoun, Italia |
 | `strata` | cliff_side | Poly Haven | CC0 1.0 | Stratus, Simoun |
-| `timber` | rough_wood | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Hortus, Meltem, Tephra, Stratus, Simoun, French Dream |
+| `timber` | rough_wood | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Hortus, Meltem, Tephra, Stratus, Simoun, French Dream, Italia |
 | `vase` | mud_cracked_dry_riverbed_002 | Poly Haven | CC0 1.0 | Simoun |
-| `wood` | weathered_brown_planks | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Hortus, Meltem, Tephra, Stratus, Simoun, French Dream |
+| `wood` | weathered_brown_planks | Poly Haven | CC0 1.0 | Khamsin, Val-Blanc, Kervénec, Hortus, Meltem, Tephra, Stratus, Simoun, French Dream, Italia |
 
 ## Surfaces procédurales
 
@@ -687,6 +688,8 @@ Générées sur le GPU au chargement de la carte (`TEXLAB`) ; une surface photo 
 | `tpSignAtlas` |  | `src/02yg-tephra-kit.js` |
 | `tpDecalAtlas` |  | `src/02yg-tephra-kit.js` |
 | `fdSignAtlas` |  | `src/02ym-pavillons-kit.js` |
+| `itSignAtlas` | Enseignes italiennes fictives, dessinées au chargement (1024², 8 panneaux). | `src/02yo-italia.js` |
+| `itPlaqueAtlas` | Plaque au lys de la maison de la fourche, dessinée au code (aucun asset externe) : pierre claire, bordure sombre, fleur de lys stylisée. | `src/02yo-italia.js` |
 
 ## Ciels et éclairage
 

@@ -12,8 +12,8 @@
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const HERE = __dirname, OUT = path.join(HERE, 'audits'), AVANT = process.env.AVANT ? path.resolve(process.env.AVANT) : OUT;
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const CARTES = ['sable', 'givre', 'embruns', 'floreal', 'meltem', 'tephra', 'stratus', 'simoun', 'lotissement'];
-const NOMS = { sable: 'Khamsin', givre: 'Val-Blanc', embruns: 'Kervénec', floreal: 'Hortus', meltem: 'Meltem', tephra: 'Tephra', stratus: 'Stratus', simoun: 'Simoun', lotissement: 'French Dream' };
+const CARTES = ['sable', 'givre', 'embruns', 'floreal', 'meltem', 'tephra', 'stratus', 'simoun', 'lotissement', 'italia'];
+const NOMS = { sable: 'Khamsin', givre: 'Val-Blanc', embruns: 'Kervénec', floreal: 'Hortus', meltem: 'Meltem', tephra: 'Tephra', stratus: 'Stratus', simoun: 'Simoun', lotissement: 'French Dream', italia: 'Italia' };
 const OUTILS = ['leveldesign', 'navigation', 'decor', 'fentes', 'accroches', 'zfight', 'traversee'], seul = (opt('--seul', '') || '').split(',').filter(Boolean);
 const skip = new Set(seul.length ? OUTILS.filter((t) => !seul.includes(t)) : (opt('--sans', '') || '').split(',').filter(Boolean)), par = +opt('--par', 2);
 const cartes = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1].startsWith('--')));

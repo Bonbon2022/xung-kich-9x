@@ -2,7 +2,7 @@
    CARTE : infrastructure commune à toutes les cartes. Limites, liste des cartes, collisions en boîtes
    alignées (COL) et rampes (RAMPS), requêtes (sol, glissement, plafond, rayons), blocs simples et escaliers.
    Le décor est construit par l'atelier (02a-kit.js) et ses bibliothèques ; le plan de chaque carte est dans
-   son propre fichier (Khamsin : 02s-sable.js, Val-Blanc : 02t-givre.js, Kervénec : 02u-embruns.js, Hortus : 02v-floreal.js, Meltem : 02yb à 02yf, Tephra : 02yg et 02yh, Stratus : 02yi et 02yj, French Dream : 02ym et 02yn ; le nom d'une carte est un nom propre, le même dans les deux langues), qui déclare sa
+   son propre fichier (Khamsin : 02s-sable.js, Val-Blanc : 02t-givre.js, Kervénec : 02u-embruns.js, Hortus : 02v-floreal.js, Meltem : 02yb à 02yf, Tephra : 02yg et 02yh, Stratus : 02yi et 02yj, French Dream : 02ym et 02yn, Italia : 02yo ; le nom d'une carte est un nom propre, le même dans les deux langues), qui déclare sa
    définition (MAP_DEFS) ; l'eau d'une carte portuaire est dans 02m-water.js ;
    le chargement est dans 09a-loading.js, les réglages propres à chaque carte (ambiance, zones...) dans 02z-load.js.
    ========================================================================== */
@@ -33,6 +33,8 @@ const MAPS = [
     desc: _t('Une oasis au milieu des dunes. Au-delà, il n\u0027y a que du sable et ceux qui sont partis vérifier.') },
   { id: 'lotissement', name: 'French Dream', tag: _t('Lotissement pavillonnaire'), ok: true,
     desc: _t('Un lotissement où toutes les maisons se ressemblent. Le syndic décline toute responsabilité.') },
+  { id: 'italia', name: 'Italia', tag: _t('Marché et ruelles pavées'), ok: true,
+    desc: _t('Un marché ensoleillé, une rue en terrasses et une maison à deux étages au bout des ruelles.') },
 ];
 const mapById = (id) => MAPS.find((m) => m.id === id && m.ok) || MAPS[0];
 /* Carte chargée : entrée de MAPS et définition (null hors partie : le démarrage ne construit aucune carte) */
@@ -104,7 +106,7 @@ function matKind(key) {
 function ramp(x0, x1, z0, z1, axis, h0, h1, key = 'pavers', tint = [0.8, 0.78, 0.74], o = {}) {
   RAMPS.push({ x0, x1, z0, z1, axis, h0, h1 });
   const len = axis === 'x' ? x1 - x0 : z1 - z0;
-  const steps = Math.max(2, Math.round(Math.abs(h1 - h0) / 0.2));
+  const steps = Math.max(2, Math.round(Math.abs(h1 - h0) / (o.stepH || 0.2))); // o.stepH : marches plus fines, rampe presque continue (Italia)
   const M = DECOR, mat = o.mat || (key === 'pavers' ? 'concrete' : key);
   for (let i = 0; i < steps; i++) {
     const t0 = i / steps, t1 = (i + 1) / steps;

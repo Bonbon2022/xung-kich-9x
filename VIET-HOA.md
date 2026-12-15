@@ -776,7 +776,228 @@ hơn `cod_seen_version` trong localStorage; đóng cửa sổ (nút OK, « xem t
 ngữ theo `LANG` hiện tại, tiếng Việt thiếu thì lùi về Anh rồi Pháp (`newsTitle`/`newsText`).
 Cửa sổ không hiện trên link mời vào salon (`?salon=`) để không chặn đường vào trận.
 
-## 17. Cách build lại
+## 17. Map Italia — giai đoạn A: khung xám theo bố cục cs_italy (2026-12-12, LOCAL, chưa commit/push)
+
+User chọn dựng lại bố cục 1:1 cs_italy (thay phương án map cảm hứng Italy đối xứng) và chốt tên
+hiển thị chính thức **Italia**, id `italia`. Giai đoạn A là khung xám chơi được để user duyệt bố
+cục trước khi làm hình ảnh. Hình học/vật liệu 100% từ kit của game (plaster/cobble/rooftiles/
+stone CC0, `building()`/`facadeKit()`/`wallOpen()`/`PF.stall`…), không dùng texture/model/dữ liệu
+của Valve; chỉ tham khảo topology mặt bằng công khai (callouts: chợ, căn hộ ban công, phố chính,
+ngõ phụ, nhà con tin, tháp chuông).
+
+Bố cục (`src/02yo-italia.js`, bounds 72×84 m, Alpha/T ở nam `+z`, Bravo/CT ở bắc `-z`):
+chợ mở trên thềm cao 1,2 m với 6 quầy hàng, đài phun nước, nhà bao quanh; căn hộ phía tây chợ
+có nội thất thật, cầu thang trong nhà, ban công sàn + lan can COL nhìn xuống chợ; phố chính đá
+cuội hẹp chạy dài giữa nhà 2 tầng, phân tầng bậc 0,4 m (1,2 → 0,8 → 0,4 → 0) xuống ngã ba;
+hai ngõ phụ tây/đông rộng 4 m vòng hai bên; nhà con tin 2 tầng nội thất thật (trệt + lầu, cửa sổ
+lỗ thật nhìn ra phố/sân, cầu thang trong nhà, vách ngăn cửa 1,6 m), sân trước phía đông; tháp
+chuông khối đá cao ~17 m ở góc đông chợ làm landmark. Ba tuyến bot L/M/E (căn hộ + ngõ tây /
+phố chính / ngõ đông), dom bất đối xứng A chợ `[-16,35]`, B ngã ba `[0,0]`, C sân nhà con tin
+`[8,-31]`, zones đủ 13 tên (vi/en/fr qua `_t`), `art` cam, `CLOTH_BREEZE`, đăng ký `MAPS` +
+i18n tag/mô tả/zones (1.634/1.634). Atmo/sky tạm dùng của Meltem, chưa có sound riêng, chưa có
+ảnh menu `assets/maps/italia.webp` (menu hiện ô trống fallback).
+
+Engine spawn bất đối xứng tối thiểu: `MAP_DEFS` thêm trường tùy chọn `spawnsB`; `mapSetup`
+(`src/02z-load.js`) dùng nguyên văn nếu có, không có thì giữ gương `z` như cũ — 9 map cũ không
+đổi hành vi (đã hồi quy Khamsin: spawn gương khớp từng điểm, trận ngắn chạy, 0 lỗi JS).
+Domination vốn đọc thẳng `def.dom` nên 3 điểm bất đối xứng chạy ngay; tool zones
+(`09zn-outil-zones.js`) không còn tự gương điểm twin khi map có `spawnsB`. FFA concat hai cụm
+spawn nên dùng được cả hai đầu (kiểm chứng `ffaSlots` phủ z −38,5…39). Kèm hai sửa nhỏ bắt buộc
+khi base nằm trên thềm: `spawnOpening`/`spawnSpot` (`09i-modes.js`) lấy cao độ spawn bằng
+`groundHeight` thay vì `gy0` (trước đó Alpha spawn ở y=0 *trong lòng* thềm chợ 1,2 m rồi bị đẩy
+ra mép nam và kẹt — bot Alpha đứng yên cả trận; map cũ spawn trên mặt đất phẳng nên không đổi).
+
+Chỗ lệch bắt buộc khỏi bản gốc: cửa nới 1,6 m, ngõ 4 m (nav lưới 1 m cần cửa ≥1,2 m/ngõ ≥1,6 m);
+phố dốc thành phân tầng bậc 0,4 m (mặt đất phẳng y=0, chênh liên kết nav ≤0,62 m); hầm rượu
+KHÔNG làm ở giai đoạn A — thay bằng passage mặt đất qua tầng trệt căn hộ ra sân phụ nối ngõ tây
+(zone « Lối qua hầm rượu »); tỉ lệ nén vào 72×84 m; mặt tiền nhà đặc dùng facadeKit giả cửa sổ
+như các map khác, chỉ căn hộ + nhà con tin là nội thất thật. Lưu ý hướng đầu map đi theo brief
+đã giao (T = chợ/căn hộ, CT = nhà con tin); bản gốc cs_italy đặt hostage/T House/Wine Cellar ở
+phía T và chợ gần phía CT hơn — nếu muốn khớp tuyệt đối vị trí hostage của bản gốc thì cần user
+xác nhận lại trước giai đoạn B, chưa tự đảo.
+
+Kiểm chứng (headless, local): `build.py` sạch (version id `54e53a2b80d0`), `check_i18n.py`
+1.634/1.634 0 lỗi, `check_texte.py` 0 lỗi. Nav 6.347 nút, 347 hộp COL, `WORLD.tris` 264.897,
+53 mesh; Minimale (ultra) từ spawn Alpha 87 draw calls / 329.608 tris, từ spawn Bravo 74 calls /
+287.056 tris — nhẹ hơn hẳn Khamsin (209 calls, ~697k tris từ spawn). Truy vấn `findPath` từ cả
+hai spawn tới chợ, ban công căn hộ (nút đúng tầng lầu y=4,4), passage, hai ngõ, ngã ba, trệt +
+lầu nhà con tin (nút y=3,6), sân: tất cả tới được (Alpha→ban công 43,8 m, Alpha→lầu nhà con tin
+105,8 m, Bravo→ban công 106,1 m, Bravo→lầu nhà con tin 57,9 m). Trận solo TDM 45 giây game
+(SwiftShader render <1 fps nên bước mô phỏng thật `matchTick` 30 Hz không render; người chơi
+bất tử để không nhiễu đo): 11/11 bot rời spawn, quãng đường 97–178 m/bot, đứng yên lâu nhất
+3,9 s (ngưỡng kẹt 10 s), bot đi phố chính + cả hai ngõ phụ, có bot lên lầu nhà con tin (và lên
+ban công ở lượt chạy trước), tỉ số 3–4. Ba ảnh khung xám để user duyệt:
+`~/workspace/your_files/xung-kich-9x/italy-greybox-0{1,2,3}-*.png` (chợ, phố chính, nhà con tin).
+Chưa kiểm chứng: trận online 2 người, Domination/FFA chơi thật (mới kiểm tra dữ liệu + nav),
+cân bằng spawn/dom, FPS máy thật.
+
+Chưa đăng ký được `CARTES` trong `serveur/relais.js`: clone local không có thư mục `serveur/`
+(build chỉ kiểm tra khi thư mục tồn tại; bản deploy hiện là PeerJS P2P không relais). Khi có lại
+server relais phải thêm `'italia'` cuối danh sách `CARTES` đúng thứ tự `MAPS`.
+
+Việc còn lại: giai đoạn B hình ảnh (facade/biển hiệu/atmo/sound riêng, ảnh menu `italia.webp`,
+đài phun nước có nước, chi tiết tháp chuông), giai đoạn C cân bằng (spawn/dom/POI theo phản hồi
+người chơi, quyết định hầm rượu), giai đoạn D phát hành (tin tức trong game, kiểm chứng online,
+CARTES nếu có relais). Chưa commit/push — chờ user duyệt bố cục qua 3 ảnh khung xám.
+
+### Giai đoạn B+C — hình ảnh + nav/cân bằng (2026-12-14, LOCAL, chưa commit/push)
+
+User đã duyệt bố cục khung xám nguyên trạng (Alpha ở chợ, Bravo ở nhà con tin, không đảo hai
+đầu map, hầm rượu vẫn hoãn). Giai đoạn B hoàn thiện hình ảnh trong `src/02yo-italia.js`
+(~800 dòng) và thêm tùy chọn tương thích ngược cho `building()`/`facadeKit()` trong
+`src/02d-archi.js` (`o.signBoard`, `o.shutters`, `o.frame`, `o.chimney`; map cũ không truyền
+thì giữ nguyên hành vi): mặt tiền toàn map vữa kem/vàng/hồng nhạt nhuộm tint từng căn, chân đá,
+chớp gỗ xanh lá/nâu/xanh dương đóng/khép hờ/mở, song sắt, bậu cửa, gờ chỉ, ống máng, dây điện,
+phơi đồ, mái ngói đỏ + ống khói; atlas biển hiệu Ý riêng `signs6` sinh bằng code (Alimentari,
+Trattoria, Forno, Caffè, Mercato, Gelateria, Farmacia, Enoteca — tên hư cấu, không tài sản
+Valve) dùng cho cả biển ngẫu nhiên trên shop lẫn biển cố định; mái hiên sọc, hoa giấy/nhài leo
+tường, bàn café, sọt trái cây, chậu cây, đèn đường; chợ 6 quầy + đài phun có nước thật
+(`pondAdd`, cả bồn lẫn vasque, áp dụng cho đài phun chợ và sân nhà con tin); tháp chuông hoàn
+thiện (socle/gờ/chuỗi góc đá, khe cửa sổ, đồng hồ hai mặt, ô chuông vòm bốn mặt có chuông
+đồng, mái ngói chóp + thập tự, façade chapelle plaqué mặt nam với cổng vòm + rosace — không
+dựng nhà thờ riêng để không ăn tuyến/spawn); căn hộ + nhà con tin nội thất sàn gỗ/thảm/poutres,
+chớp + song sắt + chậu hoa trên cửa sổ lỗ thật, bàn/ghế/quầy/tủ/giường/thùng/đèn treo từ prefab
+sẵn có, đồ đạc sát tường; cây ô-liu/trắc bá/bụi hoa kit Cyclades ở mép tuyến; gờ đá/caniveau/
+ngưỡng cửa không COL. Atmo riêng `ATMO_ITALIA`: trời Địa Trung Hải xanh tím nhạt, nắng vàng tây
+nam, sương ấm nhẹ, hemisphere/bounce đủ để nội thất có cửa sổ không tối đen. Sound dùng tạm pack
+sẵn có gần nhất `amb_floreal` (chim + đài phun), chưa có tiếng chuông nhà thờ — ghi rõ là dùng
+tạm. Ảnh menu `assets/maps/italia.webp` đã sinh (1920×1080, 136 KB, góc chợ nhìn tháp chuông;
+render bằng harness Puppeteer tương đương `tools/dev/illustrations.js` vì `playwright-core`
+chưa cài trong `tools/dev` — chạy lại tool gốc khi có dịp để đồng nhất quy trình). Đây là file
+nhị phân: kênh push text-only không đưa lên được, parent phải tính đường `assets-b64/` như tiền
+lệ hoặc commit git thật.
+
+Giai đoạn C: nav 6.300 nút (giai đoạn A 6.347; chi tiết trang trí lấy mất 47 nút nhưng không
+mất tuyến), 384 hộp COL (A: 347), `WORLD.tris` 288.495 (A: 264.897), 4 mặt nước. `findPath` từ
+cả hai spawn tới chợ, ban công, passage, hai ngõ, ngã ba, trệt/lầu nhà con tin, sân đều tới
+được; toàn bộ 24 POI tới được từ cả hai spawn. Thời gian chạy Domination (khoảng cách nav /
+5,8 m/s, min/avg của cụm 12 spawn): A chợ Alpha 0,8/3,2 s, Bravo 12,5/13,9 s; B ngã ba Alpha
+6,7/7,4 s, Bravo 5,6/6,9 s (lệch 0,5 s avg — cân); C sân nhà con tin Alpha 11,9/12,9 s, Bravo
+0,6/1,7 s. A/C là điểm nhà của từng đội, thời gian đội khách tấn công hai điểm lệch nhau 0,6 s
+(min) nên không đề xuất dời điểm. Sniper post ban công `[-23.5,4.4,31.5]`, `coverZ: 36`, mecha
+`[[0,32],[0,0],[14,-32]]`, heli `[34,44]` giữ nguyên. Mô phỏng headless: solo TDM 60 giây game
+11/11 bot rời spawn, 153–318 m/bot, đứng yên không goal lâu nhất 6,0 s, tỉ số 8–13, 0 lỗi JS;
+Domination 60 giây game 11/11 bot rời spawn, tỉ số 13–13, cuối trận A+B thuộc Alpha, C thuộc
+Bravo, 0 lỗi JS (bot đứng yên lâu nhất là giữ vị trí phòng thủ quanh điểm, đã đi 146 m trước
+đó — không phải kẹt nav). Hiệu năng Minimale (ultra): spawn Alpha 118 draw calls / 388k tris,
+spawn Bravo 112 / 386k, giữa chợ 100 / 332k, phố chính 109 / 371k — dưới ngưỡng ~180 calls và
+nhẹ hơn Khamsin (209 calls / ~697k tris). Ảnh duyệt hình ảnh:
+`~/workspace/your_files/xung-kich-9x/italia-0{1..7}-*.png` (chợ, phố chính, nhà con tin ngoài/
+trong, ban công, tháp chuông, căn hộ trong). Kiểm chứng cuối: `build.py` sạch,
+`check_i18n.py` 1.634/1.634 0 lỗi, `check_texte.py` 0 lỗi.
+
+Việc còn lại giai đoạn D: user duyệt hình ảnh qua 7 ảnh; cân bằng theo phản hồi người chơi
+thật (spawn/dom/POI, quyết định hầm rượu); tin tức trong game; kiểm chứng online 2 người qua
+bridge; đưa `assets/maps/italia.webp` lên repo (assets-b64 hoặc git thật); đăng ký `CARTES`
+nếu có relais; sound chuông nhà thờ nếu muốn pack riêng. Chưa commit/push.
+
+### Dựng lại bám cs_italy gốc — Italia v2 (2026-12-14, LOCAL, chưa commit/push)
+
+User bác bỏ bản B+C vì người chơi cũ không nhận ra Italy và yêu cầu kiểm tra trên mạng, dựng
+giống bản gốc tối đa. Đặc tả đối chiếu + nguồn: `~/workspace/your_files/xung-kich-9x/ITALIA-DOI-CHIEU-CS-ITALY.md`.
+Kết luận nghiên cứu: T giữ con tin ở đầu cao cùng T House, CT ở đầu thấp đối diện tách khỏi
+Market; từ CT phố tách chữ V quanh nhà hẹp — trái ramp/stairs lên Apartment/Long, phải alley
+thấp vào Market; Apartment giữa-trái có Bedroom/Balcony; Long Hall + Wine Cellar là tuyến phía
+T; Middle/Bridge/Underpass/Tunnel arch là điểm hội tụ chênh cao; Right Street/T Tunnel là
+covered passage xuống Market; tháp chuông không phải landmark topology chính nên đã bỏ.
+
+`src/02yo-italia.js` viết lại gần như toàn bộ (~760 dòng), bounds 64×80 m. Alpha/CT ở sân thấp
+phía nam, Bravo/T ở sân cao cạnh nhà con tin qua `spawnsB`. Có nhà hẹp giữa fork, ramp trái,
+alley phải, Market lệch phải phía CT với fountain/4 stalls/trash corner, Apartment hai tầng nội
+thật + balcony nhìn Left Street/fork, Left Street phân tầng, Long Hall hẹp có cửa sổ/dầm/đèn,
+Mid thấp + bridge/underpass arch, Right Street + T Tunnel có portal arch, T House hai tầng nội
+thật + balcony/snipe window nhìn Mid. Wine Cellar làm thật trong bệ plateau: sàn đá y=0,2, trần
+y=3,0–3,4, grande cave + branche ouest, piliers/arch, tonneaux couchés, crates/barrels, đèn ấm;
+hai đầu nối cầu thang T House và cầu thang Long Hall. Màu hạ bão hòa theo ảnh gốc: vữa
+kem/vàng nhạt, chân đá hộc cao 1,4–2,6 m, cobble xám lạnh, mái ngói đỏ nâu, chớp nâu/xanh rêu;
+bỏ AC/boarded/broken windows qua tùy chọn tương thích ngược `o.plainWindows` trong
+`src/02d-archi.js`, bỏ roll shutter chợ, biển hiệu Ý nhỏ/ít. Zone tháp đã bỏ nên xóa entry
+`Clocher` khỏi `i18n/en.txt`/`i18n/vi.txt`.
+
+Domination đổi theo giới hạn engine (`domInit` neo điểm ở mặt đất y≈0): A Market `[15,20]`,
+B Mid `[1,-4]` (Mid hạ xuống y=0,8 để bot đọc đúng cao độ), C Wine Cellar `[-12,-32]` phía T
+thay cho sân T y=3,4 không neo được. Arrival min/avg: A Alpha 2,7/4,0 s, Bravo 8,8/9,8 s;
+B Alpha 7,5/8,1 s, Bravo 5,9/6,8 s; C Alpha 15,5/16,7 s, Bravo 9,1/10,4 s. Nav 6.529 nút,
+591 hộp COL, `WORLD.tris` 182.266, 2 mặt nước; 18/18 POI tới được từ hai spawn; findPath hai
+spawn tới market/balcony/apartment/cellar/cellarWest/longHall/tunnel/junction/bridge/alleys/
+rightStreet/hostageUpper/hostageBalcony/tYard đều có đường. Minimale (ultra): spawn Alpha
+87 calls/232k tris, Bravo 83/226k, Market 82/199k, Mid 80/218k. Sim headless 60 s: TDM
+11/11 bot rời spawn, 149–315 m/bot, đứng yên không goal lâu nhất 3,43 s, tỉ số 7–10;
+Domination 11/11 rời spawn, 170–284 m/bot, đứng yên không goal lâu nhất 0,53 s, B thuộc Bravo,
+A/C đang tranh chấp cuối sim, 0 lỗi JS của map (chỉ còn log harness: manifest CORS file:// và
+cảnh báo texture encoding của SwiftShader). `build.py` sạch, `check_i18n.py` 1.633/1.633,
+`check_texte.py` 0 lỗi. Ảnh: `~/workspace/your_files/xung-kich-9x/italia-v2-0{1..8}-*.png`
+(fork, market, balcony, hostage inside, cellar, junction hai hướng, apartment inside).
+
+Thỏa hiệp còn lại: cửa/ngõ nới cho nav lưới 1 m; dốc phố là ramp + terrasses chứ không liên tục
+như GoldSrc; Mid còn rộng hơn cảm giác phố hẹp gốc; nội thất/cellar tối hơn bản gốc; biển hiệu
+nhỏ khó đọc ở xa; laundry/stall canopy còn bão hòa; sound vẫn tạm `amb_floreal`, chưa có
+opera/radio/gà/chuông. Ảnh menu `assets/maps/italia.webp` vẫn là bản B+C có tháp chuông, không
+khớp v2 — phải sinh lại và đi đường binary (`assets-b64/` hoặc git thật) sau khi user duyệt v2.
+Chưa commit/push.
+
+### Khớp ảnh chuẩn cs_italy — Italia v3 (2026-12-14, LOCAL, chưa commit/push)
+
+User xem ảnh v2 vẫn phán « chưa giống » và gửi lại ảnh gốc cs_italy làm chuẩn (góc từ sân CT
+nhìn lên ngã rẽ). V3 sửa đúng các lệch đã liệt kê, giữ nguyên topology v2 (Alpha/CT sân thấp
+nam, Bravo/T sân cao + nhà con tin qua `spawnsB`, chợ lệch phải phía CT, apartment + balcony,
+Long Hall, Mid bridge/underpass, Right Street/T Tunnel, Wine Cellar thật, dom A Market /
+B Mid / C Wine Cellar):
+
+- **Ngã rẽ khớp khung hình chuẩn:** nhà giữa thu hẹp và đẩy xa (rộng 5,0 m, mặt tiền z=20 thay
+  vì 7 m ở z=27), đầu hồi quay mặt về camera, đúng **một** cửa sổ tối giữa nhà + chậu hoa nhỏ
+  trên bậu + **plaque hoa huệ tự vẽ bằng code** (`itPlaqueAtlas`, canvas 256²) phía trên, chân
+  đá hộc cao 2,1 m (~1/3 chiều nhà), không biển hiệu/cây/ống máng. Thêm hai nhà tiền cảnh sát
+  trục camera CT: phải cao 7,6 m chắn khung phải (x 6,2..14, z 25..38), trái 7,0 m
+  (x −14..−6,2) kèm sân thượng + **lan can gỗ** nhìn xuống ram; spawn Alpha thu vào phố hẹp
+  giữa hai nhà. Ram trái là mặt đá cuội dốc liên tục cảm nhận (bậc mịn `stepH: 0.06` + lớp da
+  đá cuội nghiêng phủ trên, collision RAMPS giữ nguyên), lối phải thấp hơn (y=0,52 so với phố
+  0,4/chợ 0,8). Từ camera tương đương ảnh chuẩn bố cục khớp: nhà đầu hồi giữa, ram trái, lối
+  phải thấp, nhà phải tiền cảnh, phố đá cuội nửa dưới khung (đã tự mở ảnh v3 đặt cạnh ảnh gốc,
+  chỉnh 3 vòng camera/hình học/màu trước khi chốt).
+- **Đơn giản hóa toàn map:** tùy chọn mới tương thích ngược `o.plain` trong
+  `src/02d-archi.js` (`facadeKit`/`building`: cửa sổ thưa/nhỏ, chớp chủ yếu đóng/khép, không
+  ban công/điều hòa/chậu cây/decal/ống máng/dây điện/đồng hồ/áp phích; `o.bay`, `o.bands`,
+  `o.quoins`, `o.lintels`, `o.plinth`, `o.roofTint` — map cũ không truyền giữ nguyên hành vi và
+  thứ tự rút RNG) + `o.stepH` cho `ramp()` trong `src/02-map.js`. Mặt tiền vữa be/kem nhạt
+  trơn, chân tường **đá hộc xám bất quy tắc** (texture kit `drystone`, tuile 3,8 m) cao đều
+  2,0–2,6 m thay gạch nâu đều của v2, mái ngói đỏ nâu trầm (`roofTint`), khung cửa nâu tối.
+  Gỡ toàn bộ phơi đồ, hoa giấy/jasmine leo tường, đèn đường hiện đại, biển hiệu tự động; còn
+  đúng 2 biển nhỏ trầm ở chợ (Mercato, Caffè) + 1 mái hiên vải đơn sắc nhạt; quầy chợ tông
+  trầm, thùng rác dời khỏi trục ngã rẽ. Đá cuội scale to (material riêng cho map, tuile 3,6 m)
+  xám nâu tương phản rõ. Trời xanh tím nhạt, mây mềm hơn, nắng sau lưng camera để phố không bị
+  bóng đổ lớn (`ATMO_ITALIA`); nội thất/hầm sáng hơn v2 (`interior`, `aoFloor`, vách ngăn
+  plaster thay plaster2, hầm tường drystone sáng hơn) nhưng vẫn trầm.
+- **Sửa lỗi bot lộ ra khi kiểm chứng:** bot sniper Bravo đứng yên tới 30 s ở spawn vì điểm bắn
+  tỉa bị gương qua trục z sang vị trí không tới được trên map bất đối xứng; `07-bots.js` nay
+  không gương sniper post khi map khai `spawnsB` (map cũ không đổi). Một khối nhà nền trái lúc
+  đầu chắn cửa apartment cũng đã thu lại (z 19,5..25) sau khi `findPath` báo đường vòng 154 m.
+
+Kiểm chứng (headless Chromium, SwiftShader, harness `~/workspace/test-rig/italia-v3-test.js`
+chỉnh từ bản v2): `build.py` sạch (chỉ cảnh báo placeholder pháp lý cũ, version id
+`f49268291bf4`), `check_i18n.py` **1.633/1.633, 0 lỗi**, `check_texte.py` **0 lỗi**. Nav
+**6.535 nút**, 620 hộp COL, `WORLD.tris` 136.472, 2 mặt nước. `findPath` từ hai spawn tới
+market/balcony/apartment/cellar/cellarWest/longHall/tunnel/junction/bridge/leftAlley/
+rightStreet/hostageUpper/hostageBalcony/tYard/terrace/forkRight/rampTop/apartmentUpper đều có
+đường; **18/18 POI** tới được từ hai spawn. Domination arrival min/avg: A Alpha 3,2/4,0 s,
+Bravo 8,8/9,8 s; B Alpha 7,3/8,2 s, Bravo 5,9/6,8 s; C Alpha ~17,6/18,4 s, Bravo 9,1/10,4 s
+(không đổi vai/cân bằng so với v2). Minimale (ultra): spawn Alpha 69 draw calls/175k tris,
+Bravo 69/175k, chợ 72/149k, Mid 66/164k — dưới ngưỡng ~120. Sim 60 s: TDM 11/11 bot rời
+spawn, 165–343 m/bot, đứng yên không goal lâu nhất **0,57 s**, tỉ số 12–9; Domination 11/11
+rời spawn, 116–332 m/bot, đứng yên lâu nhất **1,43 s**, tỉ số 9–14, cuối sim A thuộc Alpha,
+B/C thuộc Bravo; 0 lỗi JS của map (chỉ log harness manifest CORS file:// + cảnh báo texture
+encoding SwiftShader như v2). Ảnh 1920×1080 ẩn HUD:
+`~/workspace/your_files/xung-kich-9x/italia-v3-0{1..8}-*.png` (ngã rẽ góc chuẩn, chợ, ban
+công, nhà con tin trong, hầm rượu, ngã ba hai hướng, apartment trong).
+
+Điểm còn lệch thật thà so với ảnh chuẩn: trời/mây vẫn xanh và rõ khối hơn trời xanh tím nhạt
+mềm của bản gốc; vữa kit còn vệt loang/mốc, không trơn phẳng như texture GoldSrc; đá cuội
+tiền cảnh còn nhạt và phẳng hơn viên to tròn tương phản mạnh của ảnh gốc; mái ngói còn vệt
+cam đỏ; một vài chớp đóng đọc thành mảng nâu phẳng. Ảnh menu `assets/maps/italia.webp` vẫn là
+bản cũ có tháp chuông — phải sinh lại (đường binary `assets-b64/` hoặc git thật) sau khi user
+duyệt v3. Sound vẫn tạm `amb_floreal`. Chưa commit/push.
+
+## 18. Cách build lại
 
 ```bash
 python3 build.py   # sinh dist/riposte-frontline.html, đã nhúng cả I18N_EN và I18N_VI

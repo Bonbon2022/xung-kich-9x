@@ -449,7 +449,10 @@ const PROF = {
    (decor.js relevait ces portes gênées). Les tirages au sort sont les mêmes : le reste de la façade et de la carte ne change pas. */
 const NO_DOOR = [];
 /* Façade d'un bloc : étages de 3,2 m, travées d'environ 3,1 m ; rez-de-chaussée commerçant ou habité.
-   o : { mat, tint, style, skipGround, noGround, shutters, rng } */
+   o : { mat, tint, style, skipGround, noGround, shutters, rng, bay, plain, pipes }
+   o.plain (Italia v3) : façade d'enduit presque nue — fenêtres rares et petites, volets surtout
+   fermés/entrouverts, ni balcon, ni clim, ni pot, ni décalque, ni tuyau/câble/compteur/affiche.
+   Sans o.plain, les tirages et le rendu des cartes existantes sont inchangés. */
 function facadeKit(face, x0, x1, z0, z1, h, o) {
   const F = facadeFrame(face, x0, x1, z0, z1), len = F.len, R = o.rng, floorH = 3.2;
   const shade = Math.sin(F.rot) * SUN_DIR.x + Math.cos(F.rot) * SUN_DIR.z < 0; // façade à l'ombre : les appliques des portes y sont allumées
@@ -473,7 +476,7 @@ function facadeKit(face, x0, x1, z0, z1, h, o) {
           after.push((M) => {
             rollShutter(M, op, 0.12, tint, open);
             if (R() < 0.6) awningStriped(M, a, 2.95, sw + 0.4, 1.25, [R.pick(PAL.awning), [0.9, 0.88, 0.82]]);
-            else if (R() < 0.7) signBoard(M, a, 2.9, Math.min(sw + 0.2, 2.4), 0.55, Math.floor(R() * 8));
+            else if (R() < 0.7) (o.signBoard || signBoard)(M, a, 2.9, Math.min(sw + 0.2, 2.4), 0.55, Math.floor(R() * 8));
           });
         } else if (r < 0.55) { // porte
           const arch = maghreb || R() < 0.25, dw = arch ? 1.2 : 1.1;
@@ -485,33 +488,38 @@ function facadeKit(face, x0, x1, z0, z1, h, o) {
         } else { // fenêtre basse
           const ww = Math.min(bw * 0.45, 1.2), op = { x0: a - ww / 2, x1: a + ww / 2, y0: 1.0, y1: 2.4, depth: 0.22, kind: 'win', rise: maghreb && R() < 0.5 ? 0.25 : 0, back: true };
           ops.push(op);
-          const st = shut && R() < 0.8 ? (R() < 0.25 ? 'closed' : R() < 0.4 ? 'ajar' : 'open') : null, gr = R() < 0.6, board = !gr && R() < 0.2;
+          const st = o.plain
+            ? (shut && R() < 0.85 ? (R() < 0.55 ? 'closed' : R() < 0.72 ? 'ajar' : 'open') : null)
+            : (shut && R() < 0.8 ? (R() < 0.25 ? 'closed' : R() < 0.4 ? 'ajar' : 'open') : null), gr = R() < 0.6, board = !o.plainWindows && !gr && R() < 0.2;
           after.push((M) => {
             if (board) boardedWindow(M, op, 0.22, R);
-            else if (st !== 'closed') windowJoinery(M, op, 0.22, frameT, { curtain: R() < 0.3 ? R.pick(PAL.awning) : null });
+            else if (st !== 'closed') windowJoinery(M, op, 0.22, frameT, { curtain: !o.plain && R() < 0.3 ? R.pick(PAL.awning) : null });
             sill(M, op); if (st && !op.rise) shutters(M, op, shut, st, R);
             if (gr) grille(M, op);
           });
         }
       } else {
-        const r = R(), bal = r < 0.14 && !maghreb, ac = r > 0.86;
-        const ww = Math.min(bw * 0.42, 1.15);
+        if (o.plain && R() < 0.38) continue; // travée aveugle : enduit nu, comme la référence
+        const r = R(), bal = !o.plain && r < 0.14 && !maghreb, ac = !o.plain && !o.plainWindows && r > 0.86;
+        const ww = Math.min(bw * (o.plain ? 0.28 : 0.42), o.plain ? 0.85 : 1.15);
         const op = bal ? { x0: a - ww / 2, x1: a + ww / 2, y0: fy + 0.05, y1: fy + 2.45, depth: 0.22, kind: 'french', back: true }
-          : { x0: a - ww / 2, x1: a + ww / 2, y0: fy + 0.9, y1: fy + 2.45, depth: 0.22, kind: 'win', rise: maghreb && R() < 0.35 ? 0.22 : 0, back: true };
+          : { x0: a - ww / 2, x1: a + ww / 2, y0: fy + (o.plain ? 1.05 : 0.9), y1: fy + (o.plain ? 2.35 : 2.45), depth: 0.22, kind: 'win', rise: maghreb && R() < 0.35 ? 0.22 : 0, back: true };
         ops.push(op);
-        const st = shut && R() < 0.75 ? (R() < 0.3 ? 'closed' : R() < 0.35 ? 'ajar' : 'open') : null, dmg = bal ? 1 : R();
+        const st = o.plain
+          ? (shut && R() < 0.85 ? (R() < 0.55 ? 'closed' : R() < 0.72 ? 'ajar' : 'open') : null)
+          : (shut && R() < 0.75 ? (R() < 0.3 ? 'closed' : R() < 0.35 ? 'ajar' : 'open') : null), dmg = bal ? 1 : R();
         after.push((M) => {
           if (maghreb && !bal && !op.rise && dmg > 0.8) { mashrabiya(M, op, frameT); return; }
-          if (dmg < 0.06) boardedWindow(M, op, 0.22, R);
-          else if (dmg < 0.11) brokenWindow(M, op, 0.22, frameT, R);
-          else if (st !== 'closed') windowJoinery(M, op, 0.22, frameT, { door: bal, curtain: R() < 0.35 ? R.pick(PAL.awning) : null });
-          if (!bal && R() < 0.3) wallDecal(M, 8, (op.x0 + op.x1) / 2, op.y0 - 1.3, op.x1 - op.x0 + 0.3, 1.25); // coulure sous l'appui
+          if (!o.plainWindows && dmg < 0.06) boardedWindow(M, op, 0.22, R);
+          else if (!o.plainWindows && dmg < 0.11) brokenWindow(M, op, 0.22, frameT, R);
+          else if (st !== 'closed') windowJoinery(M, op, 0.22, frameT, { door: bal, curtain: !o.plain && R() < 0.35 ? R.pick(PAL.awning) : null });
+          if (!o.plain && !bal && R() < 0.3) wallDecal(M, 8, (op.x0 + op.x1) / 2, op.y0 - 1.3, op.x1 - op.x0 + 0.3, 1.25); // coulure sous l'appui
           if (!bal) sill(M, op);
           if (st && !op.rise) shutters(M, op, shut, st, R);
           if (!op.rise && o.lintels) lintel(M, op);
           if (bal) balcony(M, a, fy + 0.05, ww + 1.0, 0.85, R);
           if (ac) M.place(PF.acUnit(), a + ww / 2 + 0.55, fy + 0.35, 0, 0, { cls: 1 });
-          if (!bal && R() < 0.12) M.dyn('pot', a + (R() - 0.5) * 0.4, op.y0 + 0.005, 0.03, R() * TAU);
+          if (!o.plain && !bal && R() < 0.12) M.dyn('pot', a + (R() - 0.5) * 0.4, op.y0 + 0.005, 0.03, R() * TAU);
         });
       }
     }
@@ -537,11 +545,11 @@ function facadeKit(face, x0, x1, z0, z1, h, o) {
     }
     for (const fn of after) fn(M);
     // descente d'eau, câbles, compteur
-    if (o.pipes !== false && len > 5) drainPipe(M, bw * Math.max(1, Math.floor(R() * bays)), h - 0.3);
-    if (R() < 0.7 && !o.skipGround) wallCable(M, 0.2, len - 0.2, floorH - 0.22 + R() * 0.1, R);
-    if (!o.skipGround && R() < 0.5) { M.save().color([0.8, 0.78, 0.72]); M.cls = 2; const x = 0.4 + R() * (len - 0.8); if (!ops.some((p) => x > p.x0 - 0.4 && x < p.x1 + 0.4)) lbox(M, 'plastic', x - 0.2, x + 0.2, 1.1, 1.6, 0, 0.16); M.restore(); }
+    if (!o.plain && o.pipes !== false && len > 5) drainPipe(M, bw * Math.max(1, Math.floor(R() * bays)), h - 0.3);
+    if (!o.plain && R() < 0.7 && !o.skipGround) wallCable(M, 0.2, len - 0.2, floorH - 0.22 + R() * 0.1, R);
+    if (!o.plain && !o.skipGround && R() < 0.5) { M.save().color([0.8, 0.78, 0.72]); M.cls = 2; const x = 0.4 + R() * (len - 0.8); if (!ops.some((p) => x > p.x0 - 0.4 && x < p.x1 + 0.4)) lbox(M, 'plastic', x - 0.2, x + 0.2, 1.1, 1.6, 0, 0.16); M.restore(); }
     // affiches, pochoirs, graffitis entre les ouvertures du rez-de-chaussée
-    if (!o.skipGround && !o.noGround) for (let k = 0; k < 3; k++) {
+    if (!o.plain && !o.skipGround && !o.noGround) for (let k = 0; k < 3; k++) {
       if (R() > 0.55) continue;
       const kind = R(), w = kind < 0.5 ? 0.7 : kind < 0.75 ? 1.1 : 1.3, x = 0.3 + w / 2 + R() * (len - w - 0.6);
       if (ops.concat(ghost).some((p) => p.y0 < 2.6 && x + w / 2 > p.x0 - 0.15 && x - w / 2 < p.x1 + 0.15)) continue;
@@ -591,9 +599,9 @@ function flatRoof(x0, x1, z0, z1, y, tint, R) {
   }
 }
 /* Toit à deux pans en tuiles : débords, rives, faîtage en tuiles rondes, gouttières, pignons enduits */
-function pitchedRoof(x0, x1, z0, z1, y, tint, R) {
+function pitchedRoof(x0, x1, z0, z1, y, tint, R, o = {}) {
   const M = DECOR, alongX = x1 - x0 >= z1 - z0, span = alongX ? z1 - z0 : x1 - x0, len = alongX ? x1 - x0 : z1 - z0;
-  const rise = Math.min(3.2, span * 0.24), ov = 0.4, drop = ov * (rise / (span / 2)), T = [0.92 + R() * 0.08, 0.85 + R() * 0.1, 0.82 + R() * 0.1];
+  const rise = Math.min(3.2, span * 0.24), ov = 0.4, drop = ov * (rise / (span / 2)), T = o.roofTint || [0.92 + R() * 0.08, 0.85 + R() * 0.1, 0.82 + R() * 0.1]; // o.roofTint : tuiles plus sombres (Italia)
   // repère local : x le long du faîtage (0..len), z en travers (-span/2..span/2)
   M.save();
   if (alongX) M.move(x0, y, (z0 + z1) / 2); else M.move((x0 + x1) / 2, y, z1).rotY(Math.PI / 2);
@@ -634,7 +642,7 @@ function pitchedRoof(x0, x1, z0, z1, y, tint, R) {
   }
   M.cls = 0;
   // cheminée
-  if (R() < 0.35) {
+  if (o.chimney !== undefined ? o.chimney : R() < 0.35) {
     const cx = len * (0.2 + R() * 0.6), cz = (R() - 0.5) * span * 0.3;
     M.color(tint).world(1); M.boxB('plaster', cx - 0.3, cx + 0.3, rise * 0.5, yr + 0.9, cz - 0.3, cz + 0.3);
     M.color([0.7, 0.66, 0.6]).local(1); M.boxB('concrete', cx - 0.36, cx + 0.36, yr + 0.9, yr + 0.98, cz - 0.36, cz + 0.36, { bevel: 0.01 });
@@ -656,9 +664,12 @@ function building(x0, x1, z0, z1, h, o = {}) {
   const faces = o.faces || 'nsew';
   const kit = {
     mat, tint, style, rng: R, skipGround: o.skipGround, noGround: o.noGround,
-    shutters: R() < 0.65 ? R.pick(PAL.shutter) : null, frame: R.pick(PAL.frame),
-    plinth: { mat: R() < 0.6 ? 'ashlar' : 'stone', h: style === 'maghreb' ? 0.55 : 0.85, tint: PAL.stone },
-    bands: style === 'colonial' && h > 5, cornice: true, quoins: style === 'colonial' && R() < 0.35, lintels: style === 'colonial' && R() < 0.5,
+    shutters: o.shutters !== undefined ? o.shutters : R() < 0.65 ? R.pick(PAL.shutter) : null, frame: o.frame || R.pick(PAL.frame), signBoard: o.signBoard, plainWindows: o.plainWindows,
+    plain: o.plain, bay: o.bay, pipes: o.pipes,
+    plinth: o.plinth === false ? null : { mat: R() < 0.6 ? 'ashlar' : 'stone', h: style === 'maghreb' ? 0.55 : 0.85, tint: PAL.stone },
+    bands: o.bands !== undefined ? o.bands : style === 'colonial' && h > 5, cornice: o.cornice,
+    quoins: o.quoins !== undefined ? o.quoins : style === 'colonial' && R() < 0.35,
+    lintels: o.lintels !== undefined ? o.lintels : style === 'colonial' && R() < 0.5,
     round: /^plaster/.test(mat) ? 0.06 : 0, // angles arrondis de l'enduit (wallRound), la brique garde ses arêtes
   };
   for (const f of 'nsew') {
@@ -666,7 +677,7 @@ function building(x0, x1, z0, z1, h, o = {}) {
     else plainWall(f, x0, x1, z0, z1, h, mat, tint, kit.round);
   }
   const pitched = o.pitched !== undefined ? o.pitched : style === 'colonial' && R() < 0.6;
-  if (pitched) pitchedRoof(x0, x1, z0, z1, h, tint, R); else flatRoof(x0, x1, z0, z1, h, tint, R);
+  if (pitched) pitchedRoof(x0, x1, z0, z1, h, tint, R, { chimney: o.chimney, roofTint: o.roofTint }); else flatRoof(x0, x1, z0, z1, h, tint, R);
 }
 function plainWall(face, x0, x1, z0, z1, h, mat, tint, round) {
   const F = facadeFrame(face, x0, x1, z0, z1);

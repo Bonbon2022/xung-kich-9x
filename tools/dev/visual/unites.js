@@ -10,7 +10,7 @@ const { openGame } = require('./common');
 const path = require('path');
 const out = process.argv[2];
 if (out) require('fs').mkdirSync(out, { recursive: true });
-const MAPS = process.env.CARTE ? [process.env.CARTE] : ['sable', 'givre', 'embruns', 'floreal', 'meltem', 'tephra', 'stratus', 'simoun', 'lotissement'];
+const MAPS = process.env.CARTE ? [process.env.CARTE] : ['sable', 'givre', 'embruns', 'floreal', 'meltem', 'tephra', 'stratus', 'simoun', 'lotissement', 'italia'];
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('ECHEC :', m); } else console.log('ok    :', m); };
 const LIMIT = (n) => `(() => { const f = WebGL2RenderingContext.prototype.getParameter; WebGL2RenderingContext.prototype.getParameter = function (p) { return p === 0x8872 ? ${n} : f.call(this, p); }; })();`;

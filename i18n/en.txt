@@ -22,6 +22,8 @@ Mer de dunes ⇒ Dune sea
 Une oasis au milieu des dunes. Au-delà, il n'y a que du sable et ceux qui sont partis vérifier. ⇒ An oasis in the middle of the dunes. Beyond it, only sand and the people who went to check.
 Lotissement pavillonnaire ⇒ Suburban housing estate
 Un lotissement où toutes les maisons se ressemblent. Le syndic décline toute responsabilité. ⇒ A housing estate where every house looks the same. The residents' association accepts no liability.
+Marché et ruelles pavées ⇒ Market and cobbled alleys
+Un marché ensoleillé, une rue en terrasses et une maison à deux étages au bout des ruelles. ⇒ A sunny market, a terraced street and a two-storey house at the end of the alleys.
 
 # 06c-models.js
 Drone en vol ⇒ Drone in flight
@@ -774,7 +776,7 @@ Arme en 3D, flèches pour la faire tourner ⇒ 3D weapon, arrow keys to rotate i
 ajouter un accessoire ⇒ add an attachment
 
 # shell.html
-Xung Kích 9X, FPS gratuit dans le navigateur ⇒ Xung Kích 9X, free FPS in your browser
+Xung Kích 9X, FPS miễn phí ngay trong trình duyệt ⇒ Xung Kích 9X, free FPS in your browser
 Vue du jeu ⇒ Game view
 Chargement de three.js ⇒ Loading three.js
 Menu principal ⇒ Main menu
@@ -932,6 +934,16 @@ Dortoirs ⇒ Dormitories
 Groupes électrogènes ⇒ Generators
 Station de pompage ⇒ Pump station
 Têtes de puits ⇒ Wellheads
+Marché ⇒ Market
+Appartement ⇒ Apartment
+Balcon du marché ⇒ Market balcony
+Passage de la cave ⇒ Cellar passage
+Rue en terrasses ⇒ Terraced street
+Ruelle ouest ⇒ West alley
+Ruelle est ⇒ East alley
+Carrefour ⇒ Crossroads
+Maison des otages ⇒ Hostage house
+Cour des otages ⇒ Hostage courtyard
 Laboratoires ⇒ Labs
 Carothèque ⇒ Core store
 Conduites ⇒ Pipelines
